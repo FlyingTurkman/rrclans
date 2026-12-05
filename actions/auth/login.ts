@@ -1,7 +1,9 @@
 "use server"
 
 import { headers } from "next/headers"
-import { getTranslations } from "next-intl/server"
+import { getLocale, getTranslations } from "next-intl/server"
+import { isLocale } from "@/i18n/config"
+import { setLocaleCookie } from "@/i18n/cookie"
 import { prisma } from "@/lib/prisma"
 import { hashPassword, passwordNeedsRehash, verifyPassword } from "@/lib/auth/password"
 import { startSession } from "@/lib/auth/session"
@@ -52,6 +54,15 @@ export async function login(input: LoginFormValues): Promise<ActionResult<UserDt
         }
 
         await startSession({ userId: user.id, username: user.username }, (await headers()).get("user-agent"))
+
+        // The saved language wins on every device. Without one, the language used
+        // now is saved.
+        if (isLocale(user.locale)) {
+            await setLocaleCookie(user.locale)
+        } else {
+            user.locale = await getLocale()
+            await prisma.user.update({ where: { id: user.id }, data: { locale: user.locale } })
+        }
 
         return { success: true, data: { ...new UserDto(user) } }
     } catch (error) {

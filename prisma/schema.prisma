@@ -22,6 +22,8 @@ model User {
   steamId          String?
   steamUsername    String?
   avatar           String?
+  // Language chosen by the user (i18n/config.ts), synced to the NEXT_LOCALE cookie.
+  locale           String?
   clanMemberships  ClanMember[]
   refreshTokens    RefreshToken[]
   accessTokens     AccessToken[]
@@ -44,23 +46,24 @@ enum ClanJoinMode {
 }
 
 model Clan {
-  id           String            @id @default(auto()) @map("_id") @db.ObjectId
+  id           String              @id @default(auto()) @map("_id") @db.ObjectId
   clanName     String
-  clanTag      String            @unique
-  clanHref     String            @unique
+  clanTag      String              @unique
+  clanHref     String              @unique
   region       Region
   // Id of a ready-made avatar (lib/src/clanAvatars.ts).
   avatar       String?
-  joinMode     ClanJoinMode      @default(REQUEST)
+  joinMode     ClanJoinMode        @default(REQUEST)
   members      ClanMember[]
   servers      ClanServer[]
   posts        ClanPost[]
   lfpListing   LfpListing?
   inventory    ClanInventoryItem[]
+  itemRequests ClanItemRequest[]
   joinRequests ClanJoinRequest[]
   invites      ClanInvite[]
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
 }
 
 // ROB RUN server regions. Keep in sync with lib/src/regions.ts.
@@ -85,16 +88,17 @@ enum ClanRole {
 }
 
 model ClanMember {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  userId    String   @db.ObjectId
-  clanId    String   @db.ObjectId
-  role      ClanRole @default(RECRUIT)
+  id           String              @id @default(auto()) @map("_id") @db.ObjectId
+  userId       String              @db.ObjectId
+  clanId       String              @db.ObjectId
+  role         ClanRole            @default(RECRUIT)
   // Priority of the rank (lib/src/clanRoles.ts), higher is more powerful. Always
   // written together with `role`.
-  priority  Int      @default(1)
-  inventory ClanInventoryItem[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  priority     Int                 @default(1)
+  inventory    ClanInventoryItem[]
+  itemRequests ClanItemRequest[]
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   clan Clan @relation(fields: [clanId], references: [id], onDelete: Cascade)
@@ -105,14 +109,15 @@ model ClanMember {
 }
 
 model Server {
-  id         String       @id @default(auto()) @map("_id") @db.ObjectId
-  serverName String
-  beganAt    DateTime
-  clans      ClanServer[]
-  players    UserServer[]
-  inventory  ClanInventoryItem[]
-  createdAt  DateTime     @default(now())
-  updatedAt  DateTime     @updatedAt
+  id           String              @id @default(auto()) @map("_id") @db.ObjectId
+  serverName   String
+  beganAt      DateTime
+  clans        ClanServer[]
+  players      UserServer[]
+  inventory    ClanInventoryItem[]
+  itemRequests ClanItemRequest[]
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
 }
 
 // Why a refresh token was revoked. Only ROTATED tokens get the short reuse
@@ -254,6 +259,28 @@ model ClanInventoryItem {
   @@index([serverId])
 }
 
+// Item a member needs, listed on the item requests tab of their clan.
+model ClanItemRequest {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  clanId    String   @db.ObjectId
+  memberId  String   @db.ObjectId
+  serverId  String   @db.ObjectId
+  // Id of an item in lib/src/items.ts.
+  itemId    String
+  quantity  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  clan   Clan       @relation(fields: [clanId], references: [id], onDelete: Cascade)
+  member ClanMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  server Server     @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+  // A member requests the same item on a server only once.
+  @@unique([memberId, serverId, itemId])
+  @@index([clanId, updatedAt])
+  @@index([serverId])
+}
+
 // Looking for clan: listing of a player who searches for a clan, on the active
 // servers they chose. Expired servers are not shown.
 model LfcListing {
@@ -278,8 +305,8 @@ model LfpListing {
   serverIds String[]  @db.ObjectId
   // Rank the clan is looking for, never LEADER. Missing on old listings (RECRUIT).
   role      ClanRole?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
   clan Clan @relation(fields: [clanId], references: [id], onDelete: Cascade)
 }
@@ -322,6 +349,8 @@ enum NotificationType {
   CLAN_MEMBER_JOINED
   CLAN_ROLE_CHANGED
   CLAN_REMOVED
+  CLAN_INVENTORY_ITEM_ADDED
+  CLAN_ITEM_REQUESTED
 }
 
 // Notification of a user. No text is saved: it is translated from `type` and

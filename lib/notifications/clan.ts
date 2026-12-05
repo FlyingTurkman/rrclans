@@ -10,6 +10,9 @@ type ClanEvent = {
     // Player the event is about, shown in the text.
     playerId?: string
     role?: ClanRole
+    // Name of an item and its quantity, shown in the text.
+    item?: string
+    count?: number
     // Page to open on click, leave it out to open nothing.
     href?: string
 }
@@ -33,7 +36,31 @@ export async function notifyClanManagers(event: ClanEvent): Promise<void> {
     }
 }
 
-async function notify(userIds: string[], { type, clanId, playerId, role, href }: ClanEvent): Promise<void> {
+/**
+ * Sends a notification about a clan to its members whose active server is
+ * `serverId`, except the player of the event (who did it). The caller checks
+ * that the server is active. Never throws.
+ */
+export async function notifyClanServerMembers(serverId: string, event: ClanEvent): Promise<void> {
+    try {
+        const members = await prisma.clanMember.findMany({
+            where: {
+                clanId: event.clanId,
+                ...(event.playerId && { userId: { not: event.playerId } }),
+                user: { servers: { some: { serverId, isActive: true } } },
+            },
+            select: { userId: true },
+        })
+
+        await notify(members.map(({ userId }) => userId), event)
+    } catch (error) {
+        console.error("notifyClanServerMembers failed", error)
+    }
+}
+
+async function notify(userIds: string[], { type, clanId, playerId, role, item, count, href }: ClanEvent): Promise<void> {
+    if (userIds.length === 0) return
+
     try {
         const [clan, player] = await Promise.all([
             prisma.clan.findUnique({ where: { id: clanId }, select: { clanName: true } }),
@@ -49,8 +76,12 @@ async function notify(userIds: string[], { type, clanId, playerId, role, href }:
                 clan: clan.clanName,
                 ...(player && { player: player.username }),
                 ...(role && { role }),
+                ...(item !== undefined && { item }),
+                ...(count !== undefined && { count }),
             },
             href,
+            // One unread notification per player and type: the last item replaces
+            // the previous one, so adding many items does not flood anybody.
             sourceKey: [type, clanId, playerId].filter(Boolean).join(":"),
         })
     } catch (error) {

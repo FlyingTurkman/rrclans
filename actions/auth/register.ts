@@ -1,7 +1,7 @@
 "use server"
 
 import { headers } from "next/headers"
-import { getTranslations } from "next-intl/server"
+import { getLocale, getTranslations } from "next-intl/server"
 import { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { hashPassword } from "@/lib/auth/password"
@@ -48,6 +48,8 @@ export async function register(input: RegisterFormValues): Promise<ActionResult<
                 fullname: `${name} ${surname}`,
                 email,
                 password: await hashPassword(password),
+                // Language used while registering.
+                locale: await getLocale(),
             },
             omit: { password: true },
         })

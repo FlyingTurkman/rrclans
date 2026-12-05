@@ -1,3 +1,4 @@
+import { isLocale, type Locale } from "@/i18n/config"
 import type { User, UserRole } from "@/types"
 
 
@@ -34,6 +35,8 @@ export class UserDto {
     steamId: string | null
     steamUsername: string | null
     avatar: string | null
+    // Saved language, null if it was never saved or is no longer supported.
+    locale: Locale | null
     createdAt: Date
     updatedAt: Date
 
@@ -49,6 +52,7 @@ export class UserDto {
         this.steamId = data.steamId ?? null
         this.steamUsername = data.steamUsername ?? null
         this.avatar = data.avatar ?? null
+        this.locale = isLocale(data.locale) ? data.locale : null
         this.createdAt = data.createdAt
         this.updatedAt = data.updatedAt
     }

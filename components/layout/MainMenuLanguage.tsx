@@ -12,6 +12,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Spinner } from "@/components/ui/spinner"
+import { useSiteContext } from "@/context/SiteContext"
 import { setLocale } from "@/i18n/actions"
 import { locales, type Locale } from "@/i18n/config"
 
@@ -34,6 +35,7 @@ export default function MainMenuLanguage() {
     const t = useTranslations("Language")
     const locale = useLocale()
     const router = useRouter()
+    const { setUser } = useSiteContext()
     const [isPending, startTransition] = useTransition()
 
     function handleChange(newLocale: Locale) {
@@ -41,6 +43,9 @@ export default function MainMenuLanguage() {
 
         startTransition(async () => {
             await setLocale(newLocale)
+            // Before the refresh: the site context would switch back to the old
+            // saved language otherwise.
+            setUser((current) => current && { ...current, locale: newLocale })
             router.refresh()
         })
     }

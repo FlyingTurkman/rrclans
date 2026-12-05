@@ -1,10 +1,12 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from "react"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
+import { useLocale } from "next-intl"
 import { getCurrentUser } from "@/actions/auth/current-user"
 import { getUnreadCount } from "@/actions/notifications/get-unread-count"
 import type { UserDto } from "@/dtos/userDTO"
+import { setLocale } from "@/i18n/actions"
 
 
 
@@ -36,7 +38,10 @@ export function SiteContextProvider({ children }: SiteContextProviderProps) {
     const [isUserLoading, setIsUserLoading] = useState(true)
     const [unread, setUnread] = useState({ userId: "", count: 0 })
     const pathname = usePathname()
+    const router = useRouter()
+    const locale = useLocale()
     const userId = user?.id
+    const savedLocale = user?.locale ?? null
 
     // Load the logged-in user on the client after the first render.
     useEffect(() => {
@@ -57,6 +62,25 @@ export function SiteContextProvider({ children }: SiteContextProviderProps) {
             cancelled = true
         }
     }, [])
+
+    // The language saved in the database (e.g. chosen on another device) is
+    // written into the cookie of this browser, then the page renders again in it.
+    // Change it with setLocale and update `user.locale` too (MainMenuLanguage).
+    useEffect(() => {
+        if (!savedLocale || savedLocale === locale) return
+
+        let cancelled = false
+
+        setLocale(savedLocale)
+            .then(() => {
+                if (!cancelled) router.refresh()
+            })
+            .catch(() => undefined)
+
+        return () => {
+            cancelled = true
+        }
+    }, [savedLocale, locale, router])
 
     const reloadUnreadCount = useCallback(() => {
         if (!userId) return

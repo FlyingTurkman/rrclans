@@ -24,12 +24,16 @@ import type { ActionResult, ClanDetail } from "@/types"
 
 
 // Tabs of the clan page. `value` is the route folder ("wall" is the clan home
-// page) and the translation key in the "ClanPage.tabs" namespace.
+// page), `label` the translation key in the "ClanPage.tabs" namespace.
+// `membersOnly` tabs are hidden from everyone who is not a member of the clan
+// (their pages check it again).
 const clanTabs = [
-    { value: "wall", path: "" },
-    { value: "members", path: "/members" },
-    { value: "servers", path: "/servers" },
-    { value: "inventory", path: "/inventory" },
+    { value: "wall", label: "wall", path: "", membersOnly: false },
+    { value: "members", label: "members", path: "/members", membersOnly: false },
+    { value: "servers", label: "servers", path: "/servers", membersOnly: false },
+    { value: "inventory", label: "inventory", path: "/inventory", membersOnly: false },
+    { value: "item-requests", label: "itemRequests", path: "/item-requests", membersOnly: true },
+    { value: "raid-plans", label: "raidPlans", path: "/raid-plans", membersOnly: true },
 ] as const
 
 // Result of the last request, the clan and the user it belongs to.
@@ -133,7 +137,7 @@ export default function ClanIdLayoutClient({ children }: ClanIdLayoutClientProps
                     {/* The panel is not a tab: there no tab is active. */}
                     <Tabs value={segment === "panel" ? null : segment ?? "wall"}>
                         <TabsList>
-                            {clanTabs.map((tab) => {
+                            {clanTabs.filter((tab) => !tab.membersOnly || result.data.viewerRole !== null).map((tab) => {
 
                                 return (
                                     <TabsTrigger
@@ -143,7 +147,7 @@ export default function ClanIdLayoutClient({ children }: ClanIdLayoutClientProps
                                     nativeButton={false}
                                     render={<Link href={`/c/${clanId}${tab.path}`}/>}
                                     >
-                                        {t(`tabs.${tab.value}`)}
+                                        {t(`tabs.${tab.label}`)}
                                     </TabsTrigger>
                                 )
                             })}

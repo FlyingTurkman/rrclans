@@ -14,10 +14,12 @@ import { itemRarityColors } from "@/lib/src/itemRarities"
 type ItemImageProps = {
     item: ItemDto
     className?: string
+    // Displayed width for next/image, larger for bigger images.
+    sizes?: string
 }
 
 // Image of an item on a background in the color of its rarity.
-export default function ItemImage({ item, className }: ItemImageProps) {
+export default function ItemImage({ item, className, sizes = "64px" }: ItemImageProps) {
     const color = item.rarity ? itemRarityColors[item.rarity] : "transparent"
 
     return (
@@ -30,7 +32,7 @@ export default function ItemImage({ item, className }: ItemImageProps) {
                 src={item.image}
                 alt=""
                 fill
-                sizes="64px"
+                sizes={sizes}
                 className="object-contain p-0.5"
                 />
             )}

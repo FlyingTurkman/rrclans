@@ -8,7 +8,11 @@
     "logout": "Log out",
     "profile": "Profile",
     "lfc": "Looking for clan",
-    "lfp": "Looking for player"
+    "lfp": "Looking for player",
+    "tools": {
+      "label": "Tools",
+      "collectionTable": "Collection Table"
+    }
   },
   "Search": {
     "trigger": "Search for anything...",
@@ -134,7 +138,9 @@
       "wall": "Wall",
       "members": "Members",
       "servers": "Servers",
-      "inventory": "Inventory"
+      "inventory": "Inventory",
+      "raidPlans": "Raid Plans",
+      "itemRequests": "Item Requests"
     },
     "panel": "Clan settings"
   },
@@ -367,7 +373,9 @@
       "CLAN_INVITE": "You have been invited to {clan}.",
       "CLAN_MEMBER_JOINED": "{player} has joined {clan}.",
       "CLAN_ROLE_CHANGED": "Your rank in {clan} is now {role}.",
-      "CLAN_REMOVED": "You have been removed from {clan}."
+      "CLAN_REMOVED": "You have been removed from {clan}.",
+      "CLAN_INVENTORY_ITEM_ADDED": "{player} listed {item} ×{count} in the inventory of {clan}.",
+      "CLAN_ITEM_REQUESTED": "{player} needs {item} ×{count} in {clan}."
     }
   },
   "ServerHistory": {
@@ -393,6 +401,10 @@
     "loading": "Loading...",
     "loadError": "The members could not be loaded. Please try again."
   },
+  "ClanRaidPlans": {
+    "membersOnly": "Only members of the clan can see the raid plans.",
+    "empty": "No raid plans yet."
+  },
   "ClanInventory": {
     "addTitle": "Add an item",
     "addDescription": "Items are listed on your active server {server}. Adding an item you already listed changes its quantity.",
@@ -413,6 +425,50 @@
     "removeDescription": "{name} will be removed from the inventory.",
     "removeConfirm": "Remove",
     "price": "Worth {price}"
+  },
+  "ClanItemRequests": {
+    "addTitle": "Request an item",
+    "addDescription": "Requests are listed on your active server {server}. Requesting an item again changes its quantity.",
+    "item": "Item",
+    "chooseItem": "Choose an item",
+    "quantity": "Quantity",
+    "add": "Request",
+    "noServerHint": "Choose your active server in your <link>profile</link> to request items.",
+    "empty": "No item requests on active servers.",
+    "loading": "Loading...",
+    "loadError": "The item requests could not be loaded. Please try again.",
+    "membersOnly": "Only members of the clan can see the item requests.",
+    "noServer": "You need an active server to request items.",
+    "itemNotFound": "This item no longer exists.",
+    "requestNotFound": "This request no longer exists.",
+    "actionError": "Something went wrong. Please try again.",
+    "available": "{count} in the clan inventory",
+    "notAvailable": "Not in the clan inventory",
+    "remove": "Remove request for {name}",
+    "removeTitle": "Remove this request?",
+    "removeDescription": "The request for {name} will be removed.",
+    "removeConfirm": "Remove"
+  },
+  "AddToInventory": {
+    "button": "Add to clan inventory",
+    "title": "Add to clan inventory",
+    "description": "Items are listed on your active server {server}. Adding an item you already listed changes its quantity.",
+    "loginDescription": "Log in to add items to your clan inventory.",
+    "clan": "Clan",
+    "quantity": "Quantity",
+    "add": "Add",
+    "noClan": "You are not a member of a clan. <link>Find a clan</link>",
+    "noServerHint": "Choose your active server in your <link>profile</link> to list your items.",
+    "success": "{item} was added to the inventory of {clan}.",
+    "openInventory": "Open the inventory",
+    "close": "Close",
+    "loading": "Loading...",
+    "loadError": "Your clans could not be loaded. Please try again.",
+    "actionError": "Something went wrong. Please try again.",
+    "listedBadge": "Listed in your clan inventory",
+    "listedTitle": "In your clan inventory",
+    "listedIn": "{clan}: {count, plural, one {# piece} other {# pieces}}",
+    "viewInventory": "View in the inventory of {clan}"
   },
   "HomePage": {
     "eyebrow": "ROB RUN clan hub",
@@ -524,7 +580,33 @@
       "notifications": {
         "title": "Notifications",
         "description": "Your RR Clans notifications."
+      },
+      "collectionTable": {
+        "title": "Collection Table",
+        "description": "Every ROB RUN collection with the items it needs and its reward."
       }
     }
+  },
+  "CollectionTablePage": {
+    "title": "Collection Table",
+    "description": "Every collection of the Collection Table with the items it needs. Completing a collection pays its reward.",
+    "source": "Recipes collected by the community, they may change with game updates.",
+    "tiers": {
+      "basic": "Basic",
+      "purple": "Purple",
+      "gold": "Gold"
+    },
+    "groups": {
+      "base": "Base",
+      "additional": "Additional",
+      "special": "Special",
+      "unique": "Unique"
+    },
+    "groupRange": "{group} · {first} – {last}",
+    "additionalNote": "Needs the Additional Collection workbench upgrade.",
+    "reward": "{amount} per collection",
+    "quantity": "×{count}",
+    "loading": "Loading...",
+    "loadError": "The collections could not be loaded. Please try again."
   }
 }

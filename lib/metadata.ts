@@ -9,6 +9,7 @@ type MetadataPage =
     | "clans" | "players" | "lfc" | "lfp"
     | "login" | "register" | "profile" | "notifications"
     | "profileServer" | "profileInvites" | "profileEmail" | "profilePassword"
+    | "collectionTable"
 
 type BuildMetadataInput = {
     title?: Metadata["title"]

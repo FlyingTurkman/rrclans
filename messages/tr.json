@@ -8,7 +8,11 @@
     "logout": "Çıkış Yap",
     "profile": "Profil",
     "lfc": "Klan arayanlar",
-    "lfp": "Oyuncu arayanlar"
+    "lfp": "Oyuncu arayanlar",
+    "tools": {
+      "label": "Araçlar",
+      "collectionTable": "Koleksiyon Masası"
+    }
   },
   "Search": {
     "trigger": "Herhangi bir şey ara...",
@@ -134,7 +138,9 @@
       "wall": "Duvar",
       "members": "Üyeler",
       "servers": "Sunucular",
-      "inventory": "Envanter"
+      "inventory": "Envanter",
+      "raidPlans": "Baskın Planları",
+      "itemRequests": "Eşya İstekleri"
     },
     "panel": "Klan ayarları"
   },
@@ -367,7 +373,9 @@
       "CLAN_INVITE": "{clan} klanına davet edildin.",
       "CLAN_MEMBER_JOINED": "{player}, {clan} klanına katıldı.",
       "CLAN_ROLE_CHANGED": "{clan} klanındaki yeni rütben: {role}.",
-      "CLAN_REMOVED": "{clan} klanından çıkarıldın."
+      "CLAN_REMOVED": "{clan} klanından çıkarıldın.",
+      "CLAN_INVENTORY_ITEM_ADDED": "{player}, {clan} envanterine {item} ×{count} ekledi.",
+      "CLAN_ITEM_REQUESTED": "{player}, {clan} klanında {item} ×{count} istiyor."
     }
   },
   "ServerHistory": {
@@ -393,6 +401,10 @@
     "loading": "Yükleniyor...",
     "loadError": "Üyeler yüklenemedi. Lütfen tekrar dene."
   },
+  "ClanRaidPlans": {
+    "membersOnly": "Baskın planlarını yalnızca klan üyeleri görebilir.",
+    "empty": "Henüz baskın planı yok."
+  },
   "ClanInventory": {
     "addTitle": "Eşya ekle",
     "addDescription": "Eşyalar aktif sunucun {server} üzerinde listelenir. Zaten eklediğin bir eşyayı tekrar eklersen adedi değişir.",
@@ -413,6 +425,50 @@
     "removeDescription": "{name} envanterden kaldırılacak.",
     "removeConfirm": "Kaldır",
     "price": "Değeri {price}"
+  },
+  "ClanItemRequests": {
+    "addTitle": "Eşya iste",
+    "addDescription": "İstekler aktif sunucun {server} için listelenir. Aynı eşyayı tekrar istersen adedi değişir.",
+    "item": "Eşya",
+    "chooseItem": "Eşya seç",
+    "quantity": "Adet",
+    "add": "İste",
+    "noServerHint": "Eşya isteyebilmek için <link>profilinden</link> aktif sunucunu seç.",
+    "empty": "Aktif sunucularda eşya isteği yok.",
+    "loading": "Yükleniyor...",
+    "loadError": "Eşya istekleri yüklenemedi. Lütfen tekrar dene.",
+    "membersOnly": "Eşya isteklerini yalnızca klan üyeleri görebilir.",
+    "noServer": "Eşya isteyebilmek için aktif bir sunucun olmalı.",
+    "itemNotFound": "Bu eşya artık yok.",
+    "requestNotFound": "Bu istek artık yok.",
+    "actionError": "Bir şeyler ters gitti. Lütfen tekrar dene.",
+    "available": "Klan envanterinde {count} adet",
+    "notAvailable": "Klan envanterinde yok",
+    "remove": "{name} isteğini kaldır",
+    "removeTitle": "Bu istek kaldırılsın mı?",
+    "removeDescription": "{name} isteği kaldırılacak.",
+    "removeConfirm": "Kaldır"
+  },
+  "AddToInventory": {
+    "button": "Klan envanterine ekle",
+    "title": "Klan envanterine ekle",
+    "description": "Eşyalar aktif sunucun {server} üzerinde listelenir. Zaten listelediğin bir eşyayı eklemek adedini değiştirir.",
+    "loginDescription": "Klan envanterine eşya eklemek için giriş yap.",
+    "clan": "Klan",
+    "quantity": "Adet",
+    "add": "Ekle",
+    "noClan": "Bir klana üye değilsin. <link>Klan bul</link>",
+    "noServerHint": "Eşyalarını listelemek için <link>profilinden</link> aktif sunucunu seç.",
+    "success": "{item}, {clan} envanterine eklendi.",
+    "openInventory": "Envanteri aç",
+    "close": "Kapat",
+    "loading": "Yükleniyor...",
+    "loadError": "Klanların yüklenemedi. Lütfen tekrar dene.",
+    "actionError": "Bir şeyler ters gitti. Lütfen tekrar dene.",
+    "listedBadge": "Klan envanterinde listelenmiş",
+    "listedTitle": "Klan envanterinde",
+    "listedIn": "{clan}: {count} adet",
+    "viewInventory": "{clan} envanterinde gör"
   },
   "HomePage": {
     "eyebrow": "ROB RUN klan merkezi",
@@ -524,7 +580,33 @@
       "notifications": {
         "title": "Bildirimler",
         "description": "RR Clans bildirimlerin."
+      },
+      "collectionTable": {
+        "title": "Koleksiyon Masası",
+        "description": "Tüm ROB RUN koleksiyonları, gereken eşyaları ve ödülleriyle."
       }
     }
+  },
+  "CollectionTablePage": {
+    "title": "Koleksiyon Masası",
+    "description": "Koleksiyon Masasındaki tüm koleksiyonlar ve gereken eşyalar. Tamamlanan her koleksiyon ödülünü öder.",
+    "source": "Tarifler topluluk tarafından derlendi, oyun güncellemeleriyle değişebilir.",
+    "tiers": {
+      "basic": "Basit",
+      "purple": "Mor",
+      "gold": "Altın"
+    },
+    "groups": {
+      "base": "Temel",
+      "additional": "Ek",
+      "special": "Özel",
+      "unique": "Eşsiz"
+    },
+    "groupRange": "{group} · {first} – {last}",
+    "additionalNote": "Additional Collection tezgâh geliştirmesi gerekir.",
+    "reward": "Koleksiyon başına {amount}",
+    "quantity": "×{count}",
+    "loading": "Yükleniyor...",
+    "loadError": "Koleksiyonlar yüklenemedi. Lütfen tekrar dene."
   }
 }

@@ -3,6 +3,7 @@ import MainMenuSearchBar from "./MainMenuSearchBar"
 import MainMenuAuth from "./MainMenuAuth"
 import MainMenuLanguage from "./MainMenuLanguage"
 import MainMenuNotifications from "./MainMenuNotifications"
+import MainMenuTools from "./MainMenuTools"
 import { useTranslations } from "next-intl"
 
 // Main navigation links shown in the top bar.
@@ -41,6 +42,9 @@ export default function MainMenu() {
                             </li>
                         )
                     })}
+                    <li>
+                        <MainMenuTools/>
+                    </li>
                 </ul>
                 <MainMenuSearchBar/>
                 <div className="ml-auto flex items-center gap-4">

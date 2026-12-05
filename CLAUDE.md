@@ -92,7 +92,8 @@ validate it in the server action (`objectIdSchema`).
 Layouts are split the same way: `layout.tsx` renders `<RouteName>LayoutClient`
 from `layout.client.tsx`. `app/c/[clanId]` loads the clan in its layout, its tabs
 (`wall`, `members`, `servers`) are routes and read it with `useClanContext()`
-(`context/ClanContext.tsx`). Add new tabs to `clanTabs` in the layout.
+(`context/ClanContext.tsx`). Add new tabs to `clanTabs` in the layout;
+`membersOnly` tabs (`raid-plans`, `item-requests`) are hidden from non-members, their pages check it again.
 The panel is not a tab: leader and officers open it with the settings icon in the header.
 It has its own layout with `components/layout/PanelSidebar.tsx`, every area is a page
 (`app/c/[clanId]/panel/*`). Add new areas to `panelPages` in that layout, which also
@@ -112,6 +113,10 @@ template in the layout adds it.
 - No locale in the URL: the language comes from the `NEXT_LOCALE` cookie, then the
   browser language, then the default. Change it with the `setLocale` server action
   in `i18n/actions.ts`.
+- Logged-in users have their language in `User.locale`: `setLocale` saves it there too,
+  register saves the current one, login writes the saved one into the cookie (or saves the
+  current one if there is none). `SiteContext` writes `user.locale` into the cookie when
+  they differ (another device), so after `setLocale` also update `user.locale` with `setUser`.
 - Never hardcode UI text. Use `useTranslations("Namespace")` (or
   `getTranslations` in async server components) and add every key to **both**
   `messages/en.json` and `messages/tr.json`.
@@ -144,7 +149,11 @@ Server-only helpers in `lib/auth/` (all import `server-only`):
 before every page: it silently refreshes an expired access token with the
 refresh token, and redirects based on `PROTECTED_ROUTES` (login required) and
 `GUEST_ONLY_ROUTES` (`/auth/login`, `/auth/register`). Add new protected pages
-to `PROTECTED_ROUTES`. Proxy is not the only check: server actions must still
+to `PROTECTED_ROUTES`.
+
+The login form is `components/auth/LoginForm.tsx` (login page and
+`components/auth/LoginDialog.tsx`). On public pages, an action that needs a user
+opens `LoginDialog` for visitors instead of sending them to `/auth/login`. Proxy is not the only check: server actions must still
 verify the session with `getSession()`.
 
 ## Backend (server actions)
@@ -446,6 +455,9 @@ flags sent to the client (`canManage`, `canEdit`, `canDelete`) only hide buttons
   without it a click only marks the notification as read.
 - `sourceKey` says what it is about: a new one replaces the unread one with the same
   key, so nobody can flood a user.
+- Adding an inventory item or an item request notifies the members of the clan on the
+  same active server (`notifyClanServerMembers`), one unread notification per player
+  and type.
 - Show them with `components/notifications/NotificationItem.tsx`. The unread number is
   in the site context (`unreadCount`, `reloadUnreadCount`).
 - No polling. Live updates will use a socket, not built yet: wait until the user asks.
@@ -463,6 +475,30 @@ flags sent to the client (`canManage`, `canEdit`, `canDelete`) only hide buttons
   of the member when it was listed. Only items on active servers are shown.
 - Each member adds (an item already listed gets the new quantity) and removes only
   their own items.
+- Outside the clan page, items are added with `components/items/AddToInventoryDialog.tsx`
+  (the user chooses one of their clans, `getInventoryTargets`), opened from
+  `components/items/ItemHoverCard.tsx`. It saves with the same `saveInventoryItem`.
+
+## Item requests
+
+- `/c/[clanId]/item-requests` (`membersOnly` tab): items members need, same rules as the
+  inventory. Every request belongs to the membership and to the active server of the
+  member, only requests on active servers are shown, each member adds (a new quantity
+  for an item already requested) and removes only their own.
+- Every request shows how many of the item other members listed in the clan inventory
+  on the same server, with a link to the inventory filtered by item and server.
+
+## Tools
+
+- Pages under `/tools`, listed in the "Tools" dropdown of the main menu
+  (`toolItems` in `components/layout/MainMenuTools.tsx`): add new tools there.
+- `/tools/collection-table`: every collection of the Collection Table with its items.
+  The data is static in `lib/src/collections.ts` (server only), its items are
+  ids of `lib/src/items.ts`. Tiers, groups and rewards are in
+  `lib/src/collectionGroups.ts`. One tab per tier, one panel per group. No screen detection yet.
+- Items listed in a clan of the user on their active server get a mark
+  (`getItemClanListings`), their hover card links to that clan inventory filtered by
+  item and server.
 
 ## LFC and LFP
 

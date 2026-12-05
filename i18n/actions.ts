@@ -1,18 +1,24 @@
 "use server"
 
-import { cookies } from "next/headers"
-import { isLocale, LOCALE_COOKIE } from "./config"
+import { getSession } from "@/lib/auth/session"
+import { prisma } from "@/lib/prisma"
+import { isLocale } from "./config"
+import { setLocaleCookie } from "./cookie"
 
-// Saves the selected language in a cookie. Call from a client component,
-// then refresh the page (router.refresh()) to re-render with the new language.
-export async function setLocale(locale: string) {
+// Saves the selected language in a cookie and, for a logged-in user, in the
+// database. Call from a client component, then refresh the page
+// (router.refresh()) to re-render with the new language.
+export async function setLocale(locale: unknown) {
     if (!isLocale(locale)) return
 
-    const store = await cookies()
+    await setLocaleCookie(locale)
 
-    store.set(LOCALE_COOKIE, locale, {
-        path: "/",
-        maxAge: 60 * 60 * 24 * 365,
-        sameSite: "lax",
-    })
+    try {
+        const session = await getSession()
+
+        if (session) await prisma.user.update({ where: { id: session.userId }, data: { locale } })
+    } catch (error) {
+        // The cookie is already saved, the language still changes on this device.
+        console.error("setLocale failed", error)
+    }
 }

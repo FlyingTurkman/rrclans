@@ -1,6 +1,8 @@
 // Fake players and clans for local testing.
 //   npm run db:seed        deletes the old fake records and adds new ones
 //   npm run db:seed:clear  only deletes the fake records
+//   npm run db:seed:servers  only adds new active fake servers, players and clans
+//                            are left alone (servers expire, run it again then)
 //
 // Fake records are recognized by SEED_EMAIL_DOMAIN (users), SEED_HREF_PREFIX
 // (clans) and SEED_SERVER_PREFIX (servers). Everything else in the database is
@@ -197,10 +199,31 @@ async function seed() {
     console.log(`Log in with player1${SEED_EMAIL_DOMAIN} / ${SEED_PASSWORD}`)
 }
 
-try {
-    await clear()
+// Servers that began today, 1 and 3 days ago, so they are active for a few more
+// days (serverLifetimeDays in lib/src/constants.ts). The date in the name keeps
+// them apart from earlier runs; db:seed:clear deletes them too.
+async function addServers() {
+    const day = 24 * 60 * 60 * 1000
+    const date = new Date().toISOString().slice(0, 10)
+    const servers = [0, 1, 3].map((days, index) => ({
+        serverName: `${SEED_SERVER_PREFIX}${date} #${index + 1}`,
+        beganAt: new Date(Date.now() - days * day),
+    }))
 
-    if (!process.argv.includes("--clear")) await seed()
+    await prisma.server.createMany({ data: servers })
+
+    console.log(`Added ${servers.length} active fake servers: ${servers.map(({ serverName }) => serverName).join(", ")}.`)
+    console.log("Choose one as your active server on /profile/server.")
+}
+
+try {
+    if (process.argv.includes("--servers")) {
+        await addServers()
+    } else {
+        await clear()
+
+        if (!process.argv.includes("--clear")) await seed()
+    }
 } finally {
     await prisma.$disconnect()
 }

@@ -2,6 +2,7 @@
 
 import { getTranslations } from "next-intl/server"
 import { getSession } from "@/lib/auth/session"
+import { notifyClanServerMembers } from "@/lib/notifications/clan"
 import { getItem } from "@/lib/src/items"
 import { getActivePlayerServer } from "@/lib/players/servers"
 import { prisma } from "@/lib/prisma"
@@ -26,7 +27,9 @@ export async function saveInventoryItem(clanId: string, input: InventoryItemForm
 
     const { itemId } = parsed.data
 
-    if (!getItem(itemId)) return { success: false, fieldErrors: { itemId: t("itemNotFound") } }
+    const item = getItem(itemId)
+
+    if (!item) return { success: false, fieldErrors: { itemId: t("itemNotFound") } }
     const quantity = Number(parsed.data.quantity)
 
     try {
@@ -49,6 +52,16 @@ export async function saveInventoryItem(clanId: string, input: InventoryItemForm
             where: { memberId_serverId_itemId: { memberId: member.id, serverId: server.id, itemId } },
             create: { clanId: parsedId.data, memberId: member.id, serverId: server.id, itemId, quantity },
             update: { quantity },
+        })
+
+        // Members on the same active server can trade with the player.
+        await notifyClanServerMembers(server.id, {
+            type: "CLAN_INVENTORY_ITEM_ADDED",
+            clanId: parsedId.data,
+            playerId: session.userId,
+            item: item.name,
+            count: quantity,
+            href: `/c/${parsedId.data}/inventory?item=${itemId}&server=${server.id}`,
         })
 
         return { success: true, data: undefined }
