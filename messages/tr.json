@@ -458,7 +458,7 @@
     "quantity": "Adet",
     "add": "Ekle",
     "noClan": "Bir klana üye değilsin. <link>Klan bul</link>",
-    "noServerHint": "Eşyalarını listelemek için <link>profilinden</link> aktif sunucunu seç.",
+    "noServerHint": "Eşya listelemek veya istemek için <link>profilinden</link> aktif sunucunu seç.",
     "success": "{item}, {clan} envanterine eklendi.",
     "openInventory": "Envanteri aç",
     "close": "Kapat",
@@ -468,7 +468,14 @@
     "listedBadge": "Klan envanterinde listelenmiş",
     "listedTitle": "Klan envanterinde",
     "listedIn": "{clan}: {count} adet",
-    "viewInventory": "{clan} envanterinde gör"
+    "viewInventory": "{clan} envanterinde gör",
+    "requestButton": "İste",
+    "requestTitle": "Klanından iste",
+    "requestDescription": "İstekler aktif sunucun {server} için listelenir. Aynı eşyayı tekrar istersen adedi değişir.",
+    "requestLoginDescription": "Klanından eşya istemek için giriş yap.",
+    "requestAdd": "İste",
+    "requestSuccess": "{item}, {clan} klanında istendi.",
+    "openRequests": "Eşya isteklerini aç"
   },
   "HomePage": {
     "eyebrow": "ROB RUN klan merkezi",

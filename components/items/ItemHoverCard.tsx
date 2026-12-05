@@ -3,10 +3,10 @@
 import { useState, type ReactNode } from "react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
-import { IoAdd, IoArrowForward } from "react-icons/io5"
+import { IoAdd, IoArrowForward, IoHandRightOutline } from "react-icons/io5"
 import { cn } from "cn"
 import LoginDialog from "@/components/auth/LoginDialog"
-import AddToInventoryDialog from "@/components/items/AddToInventoryDialog"
+import AddToInventoryDialog, { type AddToClanMode } from "@/components/items/AddToInventoryDialog"
 import ItemImage from "@/components/items/ItemImage"
 import ItemRarity from "@/components/items/ItemRarity"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -34,13 +34,13 @@ type ItemHoverCardProps = {
     // or a server the add button is disabled with the reason. Null: unknown, the
     // dialog checks it.
     inventoryTargets?: InventoryTargets | null
-    // Called after the item was added to a clan inventory.
+    // Called after the item was added to a clan inventory (not after a request).
     onAdded?: () => void
 }
 
-// Shows details of an item while its trigger is hovered or focused, with a
-// button to add it to a clan inventory (visitors log in first) and links to the
-// clan inventories that already list it.
+// Shows details of an item while its trigger is hovered or focused, with
+// buttons to add it to a clan inventory or request it from a clan (visitors log
+// in first) and links to the clan inventories that already list it.
 export default function ItemHoverCard({ item, children, className, listings = [], inventoryTargets = null, onAdded }: ItemHoverCardProps) {
     const t = useTranslations("AddToInventory")
     const { user, isUserLoading } = useSiteContext()
@@ -55,9 +55,12 @@ export default function ItemHoverCard({ item, children, className, listings = []
     // The dialogs are outside the card, they stay open when it closes.
     const [isLoginOpen, setIsLoginOpen] = useState(false)
     const [isAddOpen, setIsAddOpen] = useState(false)
+    // What the dialog does, kept while it closes so its text does not change.
+    const [mode, setMode] = useState<AddToClanMode>("inventory")
 
-    function handleAdd() {
+    function handleOpen(newMode: AddToClanMode) {
         setIsCardOpen(false)
+        setMode(newMode)
 
         if (user) setIsAddOpen(true)
         else setIsLoginOpen(true)
@@ -108,14 +111,25 @@ export default function ItemHoverCard({ item, children, className, listings = []
                         </div>
                     )}
 
-                    <Button
-                    size="sm"
-                    onClick={handleAdd}
-                    disabled={isUserLoading || blocker !== null}
-                    >
-                        <IoAdd/>
-                        {t("button")}
-                    </Button>
+                    <div className="grid grid-cols-[1fr_auto] gap-2">
+                        <Button
+                        size="sm"
+                        onClick={() => handleOpen("inventory")}
+                        disabled={isUserLoading || blocker !== null}
+                        >
+                            <IoAdd/>
+                            {t("button")}
+                        </Button>
+                        <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleOpen("request")}
+                        disabled={isUserLoading || blocker !== null}
+                        >
+                            <IoHandRightOutline/>
+                            {t("requestButton")}
+                        </Button>
+                    </div>
                     {blocker && (
                         <p className="text-xs text-muted-foreground">
                             {t.rich(blocker, {
@@ -136,14 +150,15 @@ export default function ItemHoverCard({ item, children, className, listings = []
             <LoginDialog
             open={isLoginOpen}
             onOpenChange={setIsLoginOpen}
-            description={t("loginDescription")}
+            description={t(mode === "request" ? "requestLoginDescription" : "loginDescription")}
             onSuccess={() => setIsAddOpen(true)}
             />
             <AddToInventoryDialog
             item={item}
+            mode={mode}
             open={isAddOpen}
             onOpenChange={setIsAddOpen}
-            onSaved={onAdded}
+            onSaved={mode === "inventory" ? onAdded : undefined}
             />
         </>
     )

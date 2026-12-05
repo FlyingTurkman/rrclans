@@ -477,7 +477,8 @@ flags sent to the client (`canManage`, `canEdit`, `canDelete`) only hide buttons
   their own items.
 - Outside the clan page, items are added with `components/items/AddToInventoryDialog.tsx`
   (the user chooses one of their clans, `getInventoryTargets`), opened from
-  `components/items/ItemHoverCard.tsx`. It saves with the same `saveInventoryItem`.
+  `components/items/ItemHoverCard.tsx`. It saves with the same `saveInventoryItem`, or
+  with `saveItemRequest` in its `request` mode (the "Request" button of the hover card).
 
 ## Item requests
 

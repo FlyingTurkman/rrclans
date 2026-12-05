@@ -7,6 +7,7 @@ import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { getInventoryTargets } from "@/actions/clan-inventory/get-inventory-targets"
 import { saveInventoryItem } from "@/actions/clan-inventory/save-inventory-item"
+import { saveItemRequest } from "@/actions/clan-item-requests/save-item-request"
 import ClanAvatar from "@/components/clans/ClanAvatar"
 import FormTextField from "@/components/form/FormTextField"
 import ItemImage from "@/components/items/ItemImage"
@@ -29,16 +30,38 @@ import type { ActionResult, InventoryTargets } from "@/types"
 
 
 
+// "inventory" lists an item the user has, "request" asks the clan for it.
+export type AddToClanMode = "inventory" | "request"
+
+// Translation keys of each mode in the "AddToInventory" namespace, the other
+// texts are shared.
+const modeTexts = {
+    inventory: { title: "title", description: "description", add: "add", success: "success", open: "openInventory" },
+    request: { title: "requestTitle", description: "requestDescription", add: "requestAdd", success: "requestSuccess", open: "openRequests" },
+} as const
+
+const modeSave = {
+    inventory: saveInventoryItem,
+    request: saveItemRequest,
+}
+
+const modePaths = {
+    inventory: "inventory",
+    request: "item-requests",
+}
+
 type AddToInventoryDialogProps = {
     item: ItemDto
+    mode?: AddToClanMode
     open: boolean
     onOpenChange: (open: boolean) => void
     // Called after the item was saved, e.g. to load the marks of a list again.
     onSaved?: () => void
 }
 
-// Adds an item to the inventory of one of the clans of the logged-in user.
-export default function AddToInventoryDialog({ item, open, onOpenChange, onSaved }: AddToInventoryDialogProps) {
+// Adds an item to the inventory of one of the clans of the logged-in user, or
+// requests it there (mode "request").
+export default function AddToInventoryDialog({ item, mode = "inventory", open, onOpenChange, onSaved }: AddToInventoryDialogProps) {
     const t = useTranslations("AddToInventory")
 
     return (
@@ -48,7 +71,7 @@ export default function AddToInventoryDialog({ item, open, onOpenChange, onSaved
         >
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle>{t("title")}</DialogTitle>
+                    <DialogTitle>{t(modeTexts[mode].title)}</DialogTitle>
                     <DialogDescription render={<div/>}>
                         <span className="flex items-center gap-3 pt-1">
                             <ItemImage item={item}/>
@@ -63,6 +86,7 @@ export default function AddToInventoryDialog({ item, open, onOpenChange, onSaved
                 {open && (
                     <AddToInventoryContent
                         item={item}
+                        mode={mode}
                         onClose={() => onOpenChange(false)}
                         onSaved={onSaved}
                     />
@@ -74,11 +98,12 @@ export default function AddToInventoryDialog({ item, open, onOpenChange, onSaved
 
 type AddToInventoryContentProps = {
     item: ItemDto
+    mode: AddToClanMode
     onClose: () => void
     onSaved?: () => void
 }
 
-function AddToInventoryContent({ item, onClose, onSaved }: AddToInventoryContentProps) {
+function AddToInventoryContent({ item, mode, onClose, onSaved }: AddToInventoryContentProps) {
     const t = useTranslations("AddToInventory")
     const [result, setResult] = useState<ActionResult<InventoryTargets> | null>(null)
     // Clan the item was added to, shows the success message.
@@ -135,13 +160,13 @@ function AddToInventoryContent({ item, onClose, onSaved }: AddToInventoryContent
     if (savedClan) {
         return (
             <>
-                <p className="text-sm">{t("success", { item: item.name, clan: `[${savedClan.clanTag}] ${savedClan.clanName}` })}</p>
+                <p className="text-sm">{t(modeTexts[mode].success, { item: item.name, clan: `[${savedClan.clanTag}] ${savedClan.clanName}` })}</p>
                 <DialogFooter>
                     <Link
-                        href={`/c/${savedClan.id}/inventory`}
+                        href={`/c/${savedClan.id}/${modePaths[mode]}`}
                         className={buttonVariants({ variant: "outline" })}
                     >
-                        {t("openInventory")}
+                        {t(modeTexts[mode].open)}
                     </Link>
                     <Button onClick={onClose}>{t("close")}</Button>
                 </DialogFooter>
@@ -152,6 +177,7 @@ function AddToInventoryContent({ item, onClose, onSaved }: AddToInventoryContent
     return (
         <AddToInventoryForm
             item={item}
+            mode={mode}
             targets={{ clans: result.data.clans, serverName: result.data.server.serverName }}
             onSaved={(clan) => {
                 setSavedClan(clan)
@@ -163,11 +189,12 @@ function AddToInventoryContent({ item, onClose, onSaved }: AddToInventoryContent
 
 type AddToInventoryFormProps = {
     item: ItemDto
+    mode: AddToClanMode
     targets: { clans: ClanDto[], serverName: string }
     onSaved: (clan: ClanDto) => void
 }
 
-function AddToInventoryForm({ item, targets, onSaved }: AddToInventoryFormProps) {
+function AddToInventoryForm({ item, mode, targets, onSaved }: AddToInventoryFormProps) {
     const t = useTranslations("AddToInventory")
     const tv = useTranslations("Validation")
 
@@ -179,7 +206,7 @@ function AddToInventoryForm({ item, targets, onSaved }: AddToInventoryFormProps)
 
     async function onSubmit({ clanId, itemId, quantity }: AddToInventoryFormValues) {
         try {
-            const result = await saveInventoryItem(clanId, { itemId, quantity })
+            const result = await modeSave[mode](clanId, { itemId, quantity })
 
             if (result.success) {
                 const clan = targets.clans.find(({ id }) => id === clanId)
@@ -204,7 +231,7 @@ function AddToInventoryForm({ item, targets, onSaved }: AddToInventoryFormProps)
     return (
         <form autoComplete="off" onSubmit={form.handleSubmit(onSubmit)}>
             <FieldGroup>
-                <p className="text-sm text-muted-foreground">{t("description", { server: targets.serverName })}</p>
+                <p className="text-sm text-muted-foreground">{t(modeTexts[mode].description, { server: targets.serverName })}</p>
                 <Controller
                     name="clanId"
                     control={form.control}
@@ -258,7 +285,7 @@ function AddToInventoryForm({ item, targets, onSaved }: AddToInventoryFormProps)
                     type="submit"
                     disabled={form.formState.isSubmitting}
                 >
-                    {t("add")}
+                    {t(modeTexts[mode].add)}
                 </Button>
             </FieldGroup>
         </form>

@@ -458,7 +458,7 @@
     "quantity": "Quantity",
     "add": "Add",
     "noClan": "You are not a member of a clan. <link>Find a clan</link>",
-    "noServerHint": "Choose your active server in your <link>profile</link> to list your items.",
+    "noServerHint": "Choose your active server in your <link>profile</link> to list or request items.",
     "success": "{item} was added to the inventory of {clan}.",
     "openInventory": "Open the inventory",
     "close": "Close",
@@ -468,7 +468,14 @@
     "listedBadge": "Listed in your clan inventory",
     "listedTitle": "In your clan inventory",
     "listedIn": "{clan}: {count, plural, one {# piece} other {# pieces}}",
-    "viewInventory": "View in the inventory of {clan}"
+    "viewInventory": "View in the inventory of {clan}",
+    "requestButton": "Request",
+    "requestTitle": "Request from your clan",
+    "requestDescription": "Requests are listed on your active server {server}. Requesting an item again changes its quantity.",
+    "requestLoginDescription": "Log in to request items from your clan.",
+    "requestAdd": "Request",
+    "requestSuccess": "{item} was requested in {clan}.",
+    "openRequests": "Open the item requests"
   },
   "HomePage": {
     "eyebrow": "ROB RUN clan hub",
