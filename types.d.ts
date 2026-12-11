@@ -107,6 +107,13 @@ export type Item = {
   image: string | null
 }
 
+/** One page of the item list (getItems). */
+export type ItemList = {
+  items: ItemDto[]
+  total: number
+  pageCount: number
+}
+
 // ---------------------------------------------------------------------------
 // Collection Table
 // ---------------------------------------------------------------------------

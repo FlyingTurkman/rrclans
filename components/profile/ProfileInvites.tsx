@@ -10,6 +10,7 @@ import ClanAvatar from "@/components/clans/ClanAvatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Spinner } from "@/components/ui/spinner"
+import { useSiteContext } from "@/context/SiteContext"
 import type { ProfileInviteDto } from "@/dtos/clanJoinDTO"
 import type { ActionResult } from "@/types"
 
@@ -24,6 +25,7 @@ import type { ActionResult } from "@/types"
 // Clan invites of the logged-in user.
 export default function ProfileInvites() {
     const t = useTranslations("ClanJoin")
+    const { reloadClans } = useSiteContext()
 
     const [result, setResult] = useState<ActionResult<ProfileInviteDto[]> | null>(null)
     // Increased to load the invites again after a change. The old list stays
@@ -56,6 +58,8 @@ export default function ProfileInvites() {
                 if (!changed.success) setError(changed.error ?? t("actionError"))
 
                 setVersion((current) => current + 1)
+                // A joined clan shows in the main menu.
+                if (changed.success) reloadClans()
             } catch {
                 setError(t("actionError"))
             }

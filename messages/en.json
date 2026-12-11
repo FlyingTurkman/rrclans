@@ -11,8 +11,12 @@
     "lfp": "Looking for player",
     "tools": {
       "label": "Tools",
-      "collectionTable": "Collection Table"
-    }
+      "collectionTable": "Collection Table",
+      "items": "Item Database",
+      "raidCalculator": "Raid Calculator"
+    },
+    "findClan": "Find a clan",
+    "clansError": "Your clans could not be loaded."
   },
   "Search": {
     "trigger": "Search for anything...",
@@ -86,7 +90,10 @@
       "newest": "Newest",
       "oldest": "Oldest",
       "name": "Name",
-      "rank": "Rank"
+      "rank": "Rank",
+      "priceHigh": "Price: high to low",
+      "priceLow": "Price: low to high",
+      "rarity": "Rarity"
     },
     "reset": "Reset filters",
     "regionLabel": "Region",
@@ -473,7 +480,11 @@
     "delete": "Delete",
     "deleteTitle": "Delete this raid plan?",
     "deleteDescription": "{title} and every answer to it will be deleted.",
-    "deleteConfirm": "Delete"
+    "deleteConfirm": "Delete",
+    "decoders": "Decoders needed",
+    "decodersHint": "Minimum without fuses, maximum with a Legendary fuse in every slot. Every structure is broken into on its own.",
+    "outbuilding": "Outbuilding {number}",
+    "outbuildings": "Outbuildings"
   },
   "ClanInventory": {
     "addTitle": "Add an item",
@@ -661,6 +672,14 @@
       "collectionTable": {
         "title": "Collection Table",
         "description": "Every ROB RUN collection with the items it needs and its reward."
+      },
+      "items": {
+        "title": "Item Database",
+        "description": "Every ROB RUN item with its rarity and price."
+      },
+      "raidCalculator": {
+        "title": "Raid Calculator",
+        "description": "Decoders needed to raid a ROB RUN base, from its house, wall and outbuildings."
       }
     }
   },
@@ -685,5 +704,40 @@
     "quantity": "×{count}",
     "loading": "Loading...",
     "loadError": "The collections could not be loaded. Please try again."
+  },
+  "ItemsPage": {
+    "title": "Item Database",
+    "description": "Every ROB RUN item with its rarity and sell price. Hover an item for its description, to add it to a clan inventory or to request it.",
+    "searchTrigger": "Search items...",
+    "searchPlaceholder": "Type an item name...",
+    "loading": "Loading items",
+    "loadError": "The items could not be loaded.",
+    "empty": "No items match these filters.",
+    "total": "{count, plural, one {# item} other {# items}}",
+    "noPrice": "No price"
+  },
+  "RaidCalculatorPage": {
+    "title": "Raid Calculator",
+    "description": "Choose the house, the wall and up to two outbuildings of a base to see how many decoders you need to break into it.",
+    "source": "Numbers from community wikis and guides, they may change with game updates.",
+    "base": "Base",
+    "house": "House",
+    "wall": "Wall",
+    "building": "Outbuilding",
+    "buildingNumber": "Outbuilding {number}",
+    "none": "None",
+    "defenseRange": "{min} – {max} defense",
+    "totalDefense": "Total",
+    "reset": "Start again",
+    "result": "Decoders needed",
+    "resultDescription": "Minimum: no fuses. Maximum: a Legendary fuse in every slot. Every structure is broken into on its own.",
+    "empty": "Choose a house, a wall or an outbuilding."
+  },
+  "RaidDecoders": {
+    "decoder": "Decoder",
+    "decoderName": "{rarity} Decoder",
+    "breaching": "Breaching {value}",
+    "minimum": "Minimum",
+    "maximum": "Maximum"
   }
 }

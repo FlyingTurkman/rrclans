@@ -210,6 +210,9 @@ const { user, setUser } = useSiteContext()
   pass user data into the context from the server.
 - `isUserLoading` is true until that first load finishes; show the shadcn
   `Spinner` (`components/ui/spinner.tsx`) meanwhile.
+- `clans` are the clans of the user (`getMyClans`), loaded together with the user:
+  `isUserLoading` stays true until both are there. Call `reloadClans` after joining,
+  leaving or editing a clan (the main menu shows them).
 - After login/register/logout, update it with `setUser` (e.g. `setUser(null)`
   after `logout()`).
 - New site-wide state goes into the same context.
@@ -509,6 +512,13 @@ files or their comments.
 - The target is optional: location (district and settlement, both or none), house type,
   wall type and structures with a quantity. They are static in `lib/src/raidTargets.ts`
   (from community wikis), only ids are saved: add new ones, never rename or remove one.
+- Outbuildings (`buildings` group, `isRaidOutbuilding`) are chosen in the form one by one
+  (`raidOutbuildingCount` selects, the same one may be chosen twice), the other structures
+  with a quantity. Both are saved in `houseContents`: convert with `splitRaidContents` /
+  `joinRaidContents`.
+- The card and the form show the decoders the target needs with
+  `components/raids/RaidDecoderTable.tsx` (also used by `/tools/raid-calculator`) and
+  `getRaidTargetDefenses`: one entry per structure, so a quantity of 2 is two structures.
 - `startsAt` is optional, typed in the local time of the browser and sent as ISO. A plan
   without a date never starts (editable, members can answer) and is upcoming while its
   server is active, past after it closed.
@@ -523,7 +533,13 @@ files or their comments.
   `lib/src/collectionGroups.ts`. One tab per tier, one panel per group. No screen detection yet.
 - Items listed in a clan of the user on their active server get a mark
   (`getItemClanListings`), their hover card links to that clan inventory filtered by
-  item and server.
+  item and server. Pages that show items load this with `hooks/useItemClanData.ts`.
+- `/tools/items`: every item, a filtered list like `app/clans` (`itemQuerySchema`,
+  `getItems`, sorts in `itemSorts`). Every item opens `ItemHoverCard`.
+- `/tools/raid-calculator`: decoders needed to break into a base (house, wall, two
+  outbuildings) for every decoder in `raidDecoders` (`lib/src/raidTargets.ts`), with
+  `getRequiredDecoders`, rounded up per structure. Minimum without fuses, maximum with
+  `maxDefense` (a Legendary fuse in every slot). Local state only, nothing is saved.
 
 ## LFC and LFP
 

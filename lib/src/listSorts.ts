@@ -11,3 +11,13 @@ export const memberSorts = ["rank", ...listSorts] as const
 export type MemberSort = (typeof memberSorts)[number]
 
 export const defaultMemberSort: MemberSort = memberSorts[0]
+
+// Sort options of the item list, the first one is the default.
+export const itemSorts = ["name", "priceHigh", "priceLow", "rarity"] as const
+
+export type ItemSort = (typeof itemSorts)[number]
+
+export const defaultItemSort: ItemSort = itemSorts[0]
+
+// Every option a list can sort by (ListSortSelect).
+export type AnyListSort = MemberSort | ItemSort

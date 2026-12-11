@@ -25,7 +25,7 @@ import type { ActionResult } from "@/types"
 export default function ClanJoinButton() {
     const t = useTranslations("ClanJoin")
     const { clan, joinStatus, viewerRole, reload } = useClanContext()
-    const { user } = useSiteContext()
+    const { user, reloadClans } = useSiteContext()
 
     const [error, setError] = useState<string | null>(null)
     const [isPending, startTransition] = useTransition()
@@ -40,6 +40,8 @@ export default function ClanJoinButton() {
                 if (!result.success) setError(result.error ?? t("actionError"))
 
                 reload()
+                // The clans of the user in the main menu.
+                reloadClans()
             } catch {
                 setError(t("actionError"))
             }
@@ -68,7 +70,10 @@ export default function ClanJoinButton() {
                     description={t("leaveDescription", { name: clan.clanName })}
                     confirmLabel={t("leave")}
                     onConfirm={() => leaveClan(clan.id)}
-                    onSuccess={reload}
+                    onSuccess={() => {
+                        reload()
+                        reloadClans()
+                    }}
                     >
                         {t("leave")}
                     </ConfirmDialog>

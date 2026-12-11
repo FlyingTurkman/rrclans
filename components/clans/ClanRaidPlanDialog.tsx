@@ -1,7 +1,7 @@
 'use client'
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Controller, useFieldArray, useForm } from "react-hook-form"
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form"
 import { useTranslations } from "next-intl"
 import { IoAdd, IoClose } from "react-icons/io5"
 import { saveRaidPlan } from "@/actions/clan-raid-plans/save-raid-plan"
@@ -9,6 +9,7 @@ import FormDateTimeField from "@/components/form/FormDateTimeField"
 import FormSelectField from "@/components/form/FormSelectField"
 import FormTextareaField from "@/components/form/FormTextareaField"
 import FormTextField from "@/components/form/FormTextField"
+import RaidDecoderTable from "@/components/raids/RaidDecoderTable"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
@@ -16,8 +17,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useClanContext } from "@/context/ClanContext"
 import type { ClanRaidPlanDto } from "@/dtos/clanRaidPlanDTO"
 import { createRaidPlanSchema, type RaidPlanFormValues } from "@/lib/schemas/clan-raid-plan.schema"
-import { districts, raidNoteMaxLength } from "@/lib/src/constants"
-import { raidHouseTypes, raidStructureGroups, raidStructures, raidWallTypes } from "@/lib/src/raidTargets"
+import { districts, raidNoteMaxLength, raidOutbuildingCount, raidStructureMaxQuantity } from "@/lib/src/constants"
+import { getRaidTargetDefenses, isRaidOutbuilding, joinRaidContents, raidHouseTypes, raidStructureGroups, raidStructures, raidWallTypes, splitRaidContents } from "@/lib/src/raidTargets"
 
 
 
@@ -81,6 +82,9 @@ function ClanRaidPlanForm({ plan, onSaved }: ClanRaidPlanFormProps) {
     const tv = useTranslations("Validation")
     const { clan, servers } = useClanContext()
 
+    // Outbuildings are chosen one by one, the other structures with a quantity.
+    const saved = splitRaidContents(plan?.houseContents ?? [], raidOutbuildingCount)
+
     const form = useForm<RaidPlanFormValues>({
         resolver: zodResolver(createRaidPlanSchema(tv)),
         defaultValues: {
@@ -92,20 +96,39 @@ function ClanRaidPlanForm({ plan, onSaved }: ClanRaidPlanFormProps) {
             settlement: plan?.settlement ? String(plan.settlement) : "",
             houseType: plan?.houseType ?? "",
             wallType: plan?.wallType ?? "",
-            houseContents: plan?.houseContents.map(({ content, quantity }) => ({ content, quantity: String(quantity) })) ?? [],
+            outbuildings: Array.from({ length: raidOutbuildingCount }, (_, index) => saved.outbuildings[index] ?? ""),
+            houseContents: saved.others.map(({ content, quantity }) => ({ content, quantity: String(quantity) })),
             note: plan?.note ?? "",
         },
     })
 
     const contents = useFieldArray({ control: form.control, name: "houseContents" })
 
+    // Decoders for the target as it is typed: invalid quantities count as none.
+    const [houseType, wallType, outbuildings, houseContents] = useWatch({
+        control: form.control,
+        name: ["houseType", "wallType", "outbuildings", "houseContents"],
+    })
+    const defenses = getRaidTargetDefenses({
+        houseType: houseType || null,
+        wallType: wallType || null,
+        houseContents: joinRaidContents(outbuildings ?? [], (houseContents ?? []).map(({ content, quantity }) => {
+            const count = /^[1-9]\d*$/.test(quantity) ? Math.min(Number(quantity), raidStructureMaxQuantity) : 0
+
+            return { content, quantity: count }
+        })),
+    })
+
     const none = { value: "", label: t("none") }
     const districtItems = [none, ...districts.map(({ name, level }) => ({ value: name, label: t("districtOption", { name, level }) }))]
     const houseItems = [none, ...raidHouseTypes.map(({ id, name }) => ({ value: id, label: name }))]
     const wallItems = [none, ...raidWallTypes.map(({ id, name }) => ({ value: id, label: name }))]
+    const outbuildingItems = [none, ...raidStructures.filter(({ id }) => isRaidOutbuilding(id)).map(({ id, name }) => ({ value: id, label: name }))]
+    // Outbuildings have their own selects.
+    const otherStructures = raidStructures.filter(({ id }) => !isRaidOutbuilding(id))
     const structureItems = raidStructureGroups.flatMap((group) => {
 
-        return raidStructures
+        return otherStructures
             .filter((structure) => structure.group === group)
             .map(({ id, name }) => ({ value: id, label: `${name} · ${t(`structureGroups.${group}`)}` }))
     })
@@ -227,6 +250,20 @@ function ClanRaidPlanForm({ plan, onSaved }: ClanRaidPlanFormProps) {
                             placeholder={t("none")}
                             items={wallItems}
                         />
+                        {Array.from({ length: raidOutbuildingCount }, (_, index) => {
+
+                            return (
+                                <FormSelectField
+                                    key={index}
+                                    control={form.control}
+                                    name={`outbuildings.${index}`}
+                                    id={`raid-plan-outbuilding-${index}`}
+                                    label={t("outbuilding", { number: index + 1 })}
+                                    placeholder={t("none")}
+                                    items={outbuildingItems}
+                                />
+                            )
+                        })}
                     </div>
 
                     <Field>
@@ -266,7 +303,7 @@ function ClanRaidPlanForm({ plan, onSaved }: ClanRaidPlanFormProps) {
                                 </div>
                             )
                         })}
-                        {contents.fields.length < raidStructures.length && (
+                        {contents.fields.length < otherStructures.length && (
                             <Button
                                 type="button"
                                 variant="outline"
@@ -279,6 +316,17 @@ function ClanRaidPlanForm({ plan, onSaved }: ClanRaidPlanFormProps) {
                             </Button>
                         )}
                     </Field>
+
+                    {defenses.min.length > 0 && (
+                        <div className="flex flex-col gap-2 rounded-lg bg-muted/40 p-3">
+                            <span className="text-sm font-medium">{t("decoders")}</span>
+                            <RaidDecoderTable
+                                min={defenses.min}
+                                max={defenses.max}
+                            />
+                            <span className="text-xs text-muted-foreground">{t("decodersHint")}</span>
+                        </div>
+                    )}
                 </FieldSet>
 
                 <FormTextareaField

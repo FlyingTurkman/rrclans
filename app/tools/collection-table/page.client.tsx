@@ -1,16 +1,14 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useFormatter, useTranslations } from "next-intl"
-import { getInventoryTargets } from "@/actions/clan-inventory/get-inventory-targets"
-import { getItemClanListings } from "@/actions/clan-inventory/get-item-clan-listings"
 import { getCollections } from "@/actions/collections/get-collections"
 import CollectionCard from "@/components/collections/CollectionCard"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { useSiteContext } from "@/context/SiteContext"
+import { useItemClanData } from "@/hooks/useItemClanData"
 import { collectionGroups, collectionGroupTiers, collectionTierData, collectionTiers } from "@/lib/src/collectionGroups"
-import type { ActionResult, CollectionDetail, InventoryTargets, ItemClanListing } from "@/types"
+import type { ActionResult, CollectionDetail } from "@/types"
 
 
 
@@ -24,16 +22,7 @@ import type { ActionResult, CollectionDetail, InventoryTargets, ItemClanListing 
 export default function CollectionTablePageClient() {
     const t = useTranslations("CollectionTablePage")
     const format = useFormatter()
-    const { user } = useSiteContext()
-    const userId = user?.id ?? null
     const [result, setResult] = useState<ActionResult<CollectionDetail[]> | null>(null)
-    // Items listed in the clans of the user, with the user they belong to.
-    const [loadedListings, setLoadedListings] = useState<{ userId: string, listings: ItemClanListing[] } | null>(null)
-    // Increased to load the listings again after an item was added.
-    const [listingsVersion, setListingsVersion] = useState(0)
-    const [loadedTargets, setLoadedTargets] = useState<{ userId: string, targets: InventoryTargets } | null>(null)
-
-    const reloadListings = useCallback(() => setListingsVersion((current) => current + 1), [])
 
     useEffect(() => {
         let cancelled = false
@@ -55,46 +44,7 @@ export default function CollectionTablePageClient() {
         return [...new Set(result.data.flatMap((collection) => collection.items.map(({ item }) => item.id)))]
     }, [result])
 
-    // Visitors have no clan: nothing is loaded and no item gets a mark.
-    useEffect(() => {
-        if (!userId || itemIds.length === 0) return
-
-        let cancelled = false
-
-        getItemClanListings(itemIds)
-            .catch((): ActionResult<ItemClanListing[]> => ({ success: false }))
-            .then((loaded) => {
-                // Without the marks the page still works, errors are not shown.
-                if (!cancelled && loaded.success) setLoadedListings({ userId, listings: loaded.data })
-            })
-
-        return () => {
-            cancelled = true
-        }
-    }, [userId, itemIds, listingsVersion])
-
-    // Clans and active server of the user: without them the add button is
-    // disabled with the reason. Loaded again when the user changes.
-    useEffect(() => {
-        if (!userId) return
-
-        let cancelled = false
-
-        getInventoryTargets()
-            .catch((): ActionResult<InventoryTargets> => ({ success: false }))
-            .then((loaded) => {
-                // On an error the button stays enabled, the dialog shows it.
-                if (!cancelled && loaded.success) setLoadedTargets({ userId, targets: loaded.data })
-            })
-
-        return () => {
-            cancelled = true
-        }
-    }, [userId])
-
-    // Data of another user (before a logout) is never shown.
-    const listings = loadedListings && loadedListings.userId === userId ? loadedListings.listings : []
-    const targets = loadedTargets && loadedTargets.userId === userId ? loadedTargets.targets : null
+    const { listings, targets, reloadListings } = useItemClanData(itemIds)
 
     return (
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8">

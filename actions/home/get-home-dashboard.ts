@@ -1,14 +1,33 @@
 "use server"
 
+import { unstable_cache } from "next/cache"
 import { getTranslations } from "next-intl/server"
 import { ClanDto } from "@/dtos/clanDTO"
 import { LfpListingDto } from "@/dtos/lfgDTO"
 import { ServerDto } from "@/dtos/serverDTO"
 import { prisma } from "@/lib/prisma"
 import { pickServers } from "@/lib/servers/active"
-import { homePreviewLimit } from "@/lib/src/constants"
+import { homePreviewLimit, homeStatsCacheSeconds } from "@/lib/src/constants"
 import { getActiveServerRange } from "@/lib/src/serverLifetime"
 import type { ActionResult, HomeDashboard } from "@/types"
+
+// Numbers of the site, shared by every visitor and counted again at most every
+// homeStatsCacheSeconds, so the home page does not count the database on each visit.
+const getCachedStats = unstable_cache(
+    async () => {
+        const [clanCount, playerCount, activeServerCount, lfcCount, lfpCount] = await Promise.all([
+            prisma.clan.count(),
+            prisma.user.count(),
+            prisma.server.count({ where: { beganAt: getActiveServerRange() } }),
+            prisma.lfcListing.count(),
+            prisma.lfpListing.count(),
+        ])
+
+        return { clanCount, playerCount, activeServerCount, lfcCount, lfpCount }
+    },
+    ["home-stats"],
+    { revalidate: homeStatsCacheSeconds }
+)
 
 /** Numbers and newest entries of the site for the home page. Public data only. */
 export async function getHomeDashboard(): Promise<ActionResult<HomeDashboard>> {
@@ -17,12 +36,8 @@ export async function getHomeDashboard(): Promise<ActionResult<HomeDashboard>> {
     const activeServer = { beganAt: getActiveServerRange() }
 
     try {
-        const [clanCount, playerCount, activeServerCount, lfcCount, lfpCount, clans, servers, listings] = await Promise.all([
-            prisma.clan.count(),
-            prisma.user.count(),
-            prisma.server.count({ where: activeServer }),
-            prisma.lfcListing.count(),
-            prisma.lfpListing.count(),
+        const [stats, clans, servers, listings] = await Promise.all([
+            getCachedStats(),
             prisma.clan.findMany({
                 orderBy: [{ createdAt: "desc" }, { id: "desc" }],
                 take: homePreviewLimit,
@@ -51,7 +66,7 @@ export async function getHomeDashboard(): Promise<ActionResult<HomeDashboard>> {
         return {
             success: true,
             data: {
-                stats: { clanCount, playerCount, activeServerCount, lfcCount, lfpCount },
+                stats,
                 clans: clans.map((clan) => ({ ...new ClanDto(clan) })),
                 servers: servers.map((server) => ({
                     server: { ...new ServerDto(server) },

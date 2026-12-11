@@ -22,6 +22,8 @@ import {
 // namespace. Add new tools here.
 const toolItems = [
     { label: "collectionTable", href: "/tools/collection-table" },
+    { label: "items", href: "/tools/items" },
+    { label: "raidCalculator", href: "/tools/raid-calculator" },
 ] as const
 
 // Tools dropdown of the main menu.

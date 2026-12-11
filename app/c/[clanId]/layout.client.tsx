@@ -25,15 +25,15 @@ import type { ActionResult, ClanDetail } from "@/types"
 
 // Tabs of the clan page. `value` is the route folder ("wall" is the clan home
 // page), `label` the translation key in the "ClanPage.tabs" namespace.
-// `membersOnly` tabs are hidden from everyone who is not a member of the clan
-// (their pages check it again).
+// Every tab is visible to everyone. Members-only tabs (inventory, item requests,
+// raid plans) show a message to everyone else, their actions check it again.
 const clanTabs = [
-    { value: "wall", label: "wall", path: "", membersOnly: false },
-    { value: "members", label: "members", path: "/members", membersOnly: false },
-    { value: "servers", label: "servers", path: "/servers", membersOnly: false },
-    { value: "inventory", label: "inventory", path: "/inventory", membersOnly: false },
-    { value: "item-requests", label: "itemRequests", path: "/item-requests", membersOnly: true },
-    { value: "raid-plans", label: "raidPlans", path: "/raid-plans", membersOnly: true },
+    { value: "wall", label: "wall", path: "" },
+    { value: "members", label: "members", path: "/members" },
+    { value: "servers", label: "servers", path: "/servers" },
+    { value: "inventory", label: "inventory", path: "/inventory" },
+    { value: "item-requests", label: "itemRequests", path: "/item-requests" },
+    { value: "raid-plans", label: "raidPlans", path: "/raid-plans" },
 ] as const
 
 // Result of the last request, the clan and the user it belongs to.
@@ -137,7 +137,7 @@ export default function ClanIdLayoutClient({ children }: ClanIdLayoutClientProps
                     {/* The panel is not a tab: there no tab is active. */}
                     <Tabs value={segment === "panel" ? null : segment ?? "wall"}>
                         <TabsList>
-                            {clanTabs.filter((tab) => !tab.membersOnly || result.data.viewerRole !== null).map((tab) => {
+                            {clanTabs.map((tab) => {
 
                                 return (
                                     <TabsTrigger

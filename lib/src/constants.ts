@@ -18,6 +18,9 @@ export const pageLimit = 50
 // Newest clans, servers and listings on the home page.
 export const homePreviewLimit = 6
 
+// Seconds the numbers of the home page are cached on the server.
+export const homeStatsCacheSeconds = 300
+
 // Results per group (clans, players) in the main menu search bar.
 export const searchLimit = 5
 
@@ -60,3 +63,5 @@ export const settlementCount = 51
 export const raidTitleMaxLength = 100
 export const raidNoteMaxLength = 500
 export const raidStructureMaxQuantity = 99
+// Outbuildings of a raid target, chosen one by one (lib/src/raidTargets.ts).
+export const raidOutbuildingCount = 2

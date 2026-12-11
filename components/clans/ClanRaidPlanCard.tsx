@@ -7,13 +7,14 @@ import { IoCreateOutline, IoTrash } from "react-icons/io5"
 import { deleteRaidPlan } from "@/actions/clan-raid-plans/delete-raid-plan"
 import { setRaidAttendance } from "@/actions/clan-raid-plans/set-raid-attendance"
 import ConfirmDialog from "@/components/layout/ConfirmDialog"
+import RaidDecoderTable from "@/components/raids/RaidDecoderTable"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import UserAvatar from "@/components/user/UserAvatar"
 import type { ClanRaidPlanDto } from "@/dtos/clanRaidPlanDTO"
 import { raidAttendanceStatuses } from "@/lib/src/raidAttendance"
-import { getRaidHouseType, getRaidStructure, getRaidTargetDefense, getRaidWallType } from "@/lib/src/raidTargets"
+import { getRaidHouseType, getRaidStructure, getRaidTargetDefense, getRaidTargetDefenses, getRaidWallType, isRaidOutbuilding } from "@/lib/src/raidTargets"
 import type { RaidAttendanceStatus } from "@/types"
 
 
@@ -46,6 +47,9 @@ export default function ClanRaidPlanCard({ plan, onEdit, onChanged }: ClanRaidPl
     const house = getRaidHouseType(plan.houseType)
     const wall = getRaidWallType(plan.wallType)
     const defense = getRaidTargetDefense(plan)
+    const defenses = getRaidTargetDefenses(plan)
+    const outbuildings = plan.houseContents.filter(({ content }) => isRaidOutbuilding(content))
+    const otherContents = plan.houseContents.filter(({ content }) => !isRaidOutbuilding(content))
     const hasTarget = !!plan.district || !!house || !!wall || plan.houseContents.length > 0
 
     async function handleAnswer(status: RaidAttendanceStatus) {
@@ -126,11 +130,29 @@ export default function ClanRaidPlanCard({ plan, onEdit, onChanged }: ClanRaidPl
                                 <dd>{wall.name}</dd>
                             </>
                         )}
-                        {plan.houseContents.length > 0 && (
+                        {outbuildings.length > 0 && (
+                            <>
+                                <dt className="text-muted-foreground">{t("outbuildings")}</dt>
+                                <dd className="flex flex-wrap gap-1">
+                                    {outbuildings.map(({ content, quantity }) => {
+
+                                        return (
+                                            <span
+                                            key={content}
+                                            className="rounded-md bg-muted px-1.5 py-0.5 text-xs"
+                                            >
+                                                {getRaidStructure(content)?.name ?? content} ×{quantity}
+                                            </span>
+                                        )
+                                    })}
+                                </dd>
+                            </>
+                        )}
+                        {otherContents.length > 0 && (
                             <>
                                 <dt className="text-muted-foreground">{t("structures")}</dt>
                                 <dd className="flex flex-wrap gap-1">
-                                    {plan.houseContents.map(({ content, quantity }) => {
+                                    {otherContents.map(({ content, quantity }) => {
 
                                         return (
                                             <span
@@ -154,6 +176,17 @@ export default function ClanRaidPlanCard({ plan, onEdit, onChanged }: ClanRaidPl
                             </>
                         )}
                     </dl>
+                )}
+
+                {defenses.min.length > 0 && (
+                    <div className="flex flex-col gap-2 rounded-lg bg-muted/40 p-3">
+                        <span className="text-sm font-medium">{t("decoders")}</span>
+                        <RaidDecoderTable
+                        min={defenses.min}
+                        max={defenses.max}
+                        />
+                        <span className="text-xs text-muted-foreground">{t("decodersHint")}</span>
+                    </div>
                 )}
 
                 {plan.note && <p className="text-sm whitespace-pre-line">{plan.note}</p>}

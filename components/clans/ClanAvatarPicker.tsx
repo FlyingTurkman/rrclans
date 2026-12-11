@@ -6,6 +6,7 @@ import { updateClanAvatar } from "@/actions/clan-panel/update-clan-avatar"
 import ClanAvatar from "@/components/clans/ClanAvatar"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useClanContext } from "@/context/ClanContext"
+import { useSiteContext } from "@/context/SiteContext"
 import { clanAvatars, getClanAvatarSrc, type ClanAvatarId } from "@/lib/src/clanAvatars"
 
 
@@ -23,6 +24,8 @@ const options: (ClanAvatarId | null)[] = [null, ...clanAvatars]
 export default function ClanAvatarPicker() {
     const t = useTranslations("ClanPanel")
     const { clan, reload } = useClanContext()
+    // The name, tag and avatar are also in the main menu.
+    const { reloadClans } = useSiteContext()
 
     // Known avatar of the clan, an unknown one is shown as none.
     const current = getClanAvatarSrc(clan.avatar) ? clan.avatar : null
@@ -45,6 +48,7 @@ export default function ClanAvatarPicker() {
 
                 if (result.success) {
                     reload()
+                    reloadClans()
                     return
                 }
 

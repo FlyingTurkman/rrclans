@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { FieldError, FieldGroup } from "@/components/ui/field"
 import { useClanContext } from "@/context/ClanContext"
+import { useSiteContext } from "@/context/SiteContext"
 import { createClanSchema, type ClanFormValues } from "@/lib/schemas/clan.schema"
 import { clanJoinModes } from "@/lib/src/clanJoinModes"
 import { regions } from "@/lib/src/regions"
@@ -29,6 +30,8 @@ export default function ClanInfoForm() {
     const tl = useTranslations("ListFilters")
     const tv = useTranslations("Validation")
     const { clan, reload } = useClanContext()
+    // The name, tag and avatar are also in the main menu.
+    const { reloadClans } = useSiteContext()
 
     const [isSaved, setIsSaved] = useState(false)
 
@@ -47,6 +50,7 @@ export default function ClanInfoForm() {
                 form.reset(values)
                 setIsSaved(true)
                 reload()
+                reloadClans()
                 return
             }
 

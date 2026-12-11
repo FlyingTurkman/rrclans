@@ -6,6 +6,7 @@ import { notifyClanServerMembers } from "@/lib/notifications/clan"
 import { prisma } from "@/lib/prisma"
 import { objectIdSchema } from "@/lib/schemas/auth.schema"
 import { createRaidPlanSchema, type RaidPlanFormValues } from "@/lib/schemas/clan-raid-plan.schema"
+import { joinRaidContents } from "@/lib/src/raidTargets"
 import { getActiveServerRange, getServerEndsAt } from "@/lib/src/serverLifetime"
 import { toFieldErrors } from "@/lib/validation"
 import type { ActionResult } from "@/types"
@@ -51,7 +52,8 @@ export async function saveRaidPlan(clanId: string, planId: string | null, input:
             settlement: values.settlement ? Number(values.settlement) : null,
             houseType: values.houseType || null,
             wallType: values.wallType || null,
-            houseContents: values.houseContents.map(({ content, quantity }) => ({ content, quantity: Number(quantity) })),
+            // Outbuildings are saved with the other structures.
+            houseContents: joinRaidContents(values.outbuildings, values.houseContents.map(({ content, quantity }) => ({ content, quantity: Number(quantity) }))),
             note: values.note || null,
         }
 

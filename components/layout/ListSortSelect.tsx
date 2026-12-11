@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useSearchQuery } from "use-search-query"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { listSorts, type MemberSort } from "@/lib/src/listSorts"
+import { listSorts, type AnyListSort } from "@/lib/src/listSorts"
 
 
 
@@ -16,9 +16,9 @@ import { listSorts, type MemberSort } from "@/lib/src/listSorts"
 
 type ListSortSelectProps = {
     // Sort currently in the URL.
-    sort: MemberSort
+    sort: AnyListSort
     // Options of the list, the first one is the default.
-    sorts?: readonly MemberSort[]
+    sorts?: readonly AnyListSort[]
 }
 
 // Sort select of every filtered list.

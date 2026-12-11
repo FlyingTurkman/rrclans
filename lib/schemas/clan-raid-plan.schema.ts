@@ -1,12 +1,14 @@
 import { z } from "zod"
-import { districts, raidNoteMaxLength, raidStructureMaxQuantity, raidTitleMaxLength, settlementCount } from "@/lib/src/constants"
-import { raidHouseTypes, raidStructures, raidWallTypes } from "@/lib/src/raidTargets"
+import { districts, raidNoteMaxLength, raidOutbuildingCount, raidStructureMaxQuantity, raidTitleMaxLength, settlementCount } from "@/lib/src/constants"
+import { isRaidOutbuilding, raidHouseTypes, raidStructures, raidWallTypes } from "@/lib/src/raidTargets"
 import type { ValidationTranslator } from "@/types"
 
 const districtNames: string[] = districts.map(({ name }) => name)
 const houseTypeIds: string[] = raidHouseTypes.map(({ id }) => id)
 const wallTypeIds: string[] = raidWallTypes.map(({ id }) => id)
-const structureIds: string[] = raidStructures.map(({ id }) => id)
+const outbuildingIds: string[] = raidStructures.filter(({ id }) => isRaidOutbuilding(id)).map(({ id }) => id)
+// Structures with a quantity: everything except the outbuildings.
+const structureIds: string[] = raidStructures.filter(({ id }) => !isRaidOutbuilding(id)).map(({ id }) => id)
 
 // Raid plan of a clan. Optional fields are "" when empty, numbers are typed into
 // text inputs, so they are strings here. `startsAt` is optional ("" without a
@@ -36,6 +38,10 @@ export function createRaidPlanSchema(t: ValidationTranslator) {
                 ),
             houseType: z.string().refine((value) => value === "" || houseTypeIds.includes(value), t("required")),
             wallType: z.string().refine((value) => value === "" || wallTypeIds.includes(value), t("required")),
+            // One id per outbuilding, "" for none. The same one may be chosen twice.
+            outbuildings: z
+                .array(z.string().refine((value) => value === "" || outbuildingIds.includes(value), t("required")))
+                .max(raidOutbuildingCount),
             houseContents: z
                 .array(z.object({
                     content: z.string().refine((value) => structureIds.includes(value), t("required")),

@@ -11,8 +11,12 @@
     "lfp": "Oyuncu arayanlar",
     "tools": {
       "label": "Araçlar",
-      "collectionTable": "Koleksiyon Masası"
-    }
+      "collectionTable": "Koleksiyon Masası",
+      "items": "Item Veritabanı",
+      "raidCalculator": "Raid Hesaplayıcı"
+    },
+    "findClan": "Klan bul",
+    "clansError": "Klanların yüklenemedi."
   },
   "Search": {
     "trigger": "Herhangi bir şey ara...",
@@ -86,7 +90,10 @@
       "newest": "En yeni",
       "oldest": "En eski",
       "name": "İsim",
-      "rank": "Rütbe"
+      "rank": "Rütbe",
+      "priceHigh": "Fiyat: yüksekten düşüğe",
+      "priceLow": "Fiyat: düşükten yükseğe",
+      "rarity": "Nadirlik"
     },
     "reset": "Filtreleri sıfırla",
     "regionLabel": "Bölge",
@@ -473,7 +480,11 @@
     "delete": "Sil",
     "deleteTitle": "Bu raid planı silinsin mi?",
     "deleteDescription": "{title} ve ona verilen tüm cevaplar silinecek.",
-    "deleteConfirm": "Sil"
+    "deleteConfirm": "Sil",
+    "decoders": "Gereken decoder",
+    "decodersHint": "Minimum sigortasız, maksimum her yuvada Legendary sigortayla. Her yapı ayrı kırılır.",
+    "outbuilding": "Yan bina {number}",
+    "outbuildings": "Yan binalar"
   },
   "ClanInventory": {
     "addTitle": "Eşya ekle",
@@ -661,6 +672,14 @@
       "collectionTable": {
         "title": "Koleksiyon Masası",
         "description": "Tüm ROB RUN koleksiyonları, gereken eşyaları ve ödülleriyle."
+      },
+      "items": {
+        "title": "Item Veritabanı",
+        "description": "ROB RUN'daki bütün itemler, nadirlik ve fiyatlarıyla."
+      },
+      "raidCalculator": {
+        "title": "Raid Hesaplayıcı",
+        "description": "Bir ROB RUN üssüne raid için gereken decoder sayısı: evi, duvarı ve yan binalarıyla."
       }
     }
   },
@@ -685,5 +704,40 @@
     "quantity": "×{count}",
     "loading": "Yükleniyor...",
     "loadError": "Koleksiyonlar yüklenemedi. Lütfen tekrar dene."
+  },
+  "ItemsPage": {
+    "title": "Item Veritabanı",
+    "description": "ROB RUN'daki bütün itemler, nadirlik ve satış fiyatlarıyla. Açıklaması, klan envanterine eklemek ya da istemek için bir item'in üzerine gel.",
+    "searchTrigger": "Item ara...",
+    "searchPlaceholder": "Item adı yaz...",
+    "loading": "Itemler yükleniyor",
+    "loadError": "Itemler yüklenemedi.",
+    "empty": "Bu filtrelere uyan item yok.",
+    "total": "{count} item",
+    "noPrice": "Fiyat yok"
+  },
+  "RaidCalculatorPage": {
+    "title": "Raid Hesaplayıcı",
+    "description": "Bir üssün evini, duvarını ve en fazla iki yan binasını seç, içine girmek için kaç decoder gerektiğini gör.",
+    "source": "Rakamlar topluluk wikilerinden ve rehberlerinden, oyun güncellemeleriyle değişebilir.",
+    "base": "Üs",
+    "house": "Ev",
+    "wall": "Duvar",
+    "building": "Yan bina",
+    "buildingNumber": "Yan bina {number}",
+    "none": "Yok",
+    "defenseRange": "{min} – {max} savunma",
+    "totalDefense": "Toplam",
+    "reset": "Baştan başla",
+    "result": "Gereken decoder",
+    "resultDescription": "Minimum: sigorta yok. Maksimum: her yuvada Legendary sigorta. Her yapı ayrı kırılır.",
+    "empty": "Bir ev, duvar ya da yan bina seç."
+  },
+  "RaidDecoders": {
+    "decoder": "Decoder",
+    "decoderName": "{rarity} Decoder",
+    "breaching": "Kırma gücü {value}",
+    "minimum": "Minimum",
+    "maximum": "Maksimum"
   }
 }

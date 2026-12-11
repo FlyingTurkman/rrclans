@@ -4,8 +4,9 @@ import { useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { IoChevronDown, IoLogOutOutline, IoPersonOutline } from "react-icons/io5"
+import { IoChevronDown, IoLogOutOutline, IoPersonOutline, IoSearch } from "react-icons/io5"
 import { logout } from "@/actions/auth/logout"
+import ClanAvatar from "@/components/clans/ClanAvatar"
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -31,10 +32,9 @@ import { useSiteContext } from "@/context/SiteContext"
 // a profile menu when logged in, otherwise register / login links.
 export default function MainMenuAuth() {
     const t = useTranslations("MainMenu")
-    const { user, setUser, isUserLoading } = useSiteContext()
+    const { user, setUser, isUserLoading, clans } = useSiteContext()
     const router = useRouter()
     const [isLoggingOut, startLogout] = useTransition()
-
     function handleLogout() {
         startLogout(async () => {
             await logout()
@@ -67,13 +67,38 @@ export default function MainMenuAuth() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
                     align="end"
-                    className="w-48"
+                    className="w-56"
                     >
                         <DropdownMenuGroup>
                             <DropdownMenuLabel>
                                 {user.fullname}
                             </DropdownMenuLabel>
                         </DropdownMenuGroup>
+                        <DropdownMenuSeparator/>
+                        {clans.map((clan) => {
+
+                            return (
+                                <DropdownMenuItem
+                                key={clan.id}
+                                render={<Link href={`/c/${clan.id}`}/>}
+                                >
+                                    <ClanAvatar
+                                    clanName={clan.clanName}
+                                    avatar={clan.avatar}
+                                    size="sm"
+                                    />
+                                    <span className="truncate">{`[${clan.clanTag}] ${clan.clanName}`}</span>
+                                </DropdownMenuItem>
+                            )
+                        })}
+                        {clans.length === 0 && (
+                            <DropdownMenuItem
+                            render={<Link href="/lfp"/>}
+                            >
+                                <IoSearch/>
+                                {t("findClan")}
+                            </DropdownMenuItem>
+                        )}
                         <DropdownMenuSeparator/>
                         <DropdownMenuItem
                         render={<Link href="/profile"/>}
