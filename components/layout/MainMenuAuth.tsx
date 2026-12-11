@@ -16,6 +16,8 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { LoadingArea } from "@/components/layout/Skeletons"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import UserAvatar from "@/components/user/UserAvatar"
 import { useSiteContext } from "@/context/SiteContext"
@@ -45,9 +47,14 @@ export default function MainMenuAuth() {
 
     if (isUserLoading) {
         return (
-            <div className="flex items-center">
-                <Spinner className="size-5" aria-label={t("loading")}/>
-            </div>
+            <LoadingArea
+            label={t("loading")}
+            className="flex items-center gap-2"
+            >
+                {/* Avatar and name of the profile menu, on the primary color of the header. */}
+                <Skeleton className="size-6 rounded-full bg-primary-foreground/20"/>
+                <Skeleton className="h-4 w-24 bg-primary-foreground/20"/>
+            </LoadingArea>
         )
     }
 

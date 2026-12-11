@@ -6,9 +6,10 @@ import { useTranslations } from "next-intl"
 import { IoKeyOutline, IoMailOutline, IoPersonAddOutline, IoPersonOutline, IoServerOutline } from "react-icons/io5"
 import PanelSidebar from "@/components/layout/PanelSidebar"
 import { buttonVariants } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
 import UserAvatar from "@/components/user/UserAvatar"
 import { useSiteContext } from "@/context/SiteContext"
+import { HeaderSkeleton, LoadingArea, TextCardSkeleton } from "@/components/layout/Skeletons"
+import { Skeleton } from "@/components/ui/skeleton"
 
 
 
@@ -39,9 +40,18 @@ export default function ProfileLayoutClient({ children }: ProfileLayoutClientPro
 
     if (isUserLoading) {
         return (
-            <div className="flex justify-center py-10">
-                <Spinner className="size-6" aria-label={t("loading")}/>
-            </div>
+            <LoadingArea
+            label={t("loading")}
+            className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8"
+            >
+                <HeaderSkeleton lines={0}/>
+                <div className="flex flex-col gap-6 md:flex-row">
+                    <Skeleton className="h-48 w-full shrink-0 rounded-xl md:w-56"/>
+                    <div className="min-w-0 flex-1">
+                        <TextCardSkeleton lines={4}/>
+                    </div>
+                </div>
+            </LoadingArea>
         )
     }
 

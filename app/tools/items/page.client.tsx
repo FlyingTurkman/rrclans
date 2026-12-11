@@ -7,10 +7,10 @@ import { getItems } from "@/actions/items/get-items"
 import ItemCard from "@/components/items/ItemCard"
 import ItemFilters from "@/components/items/ItemFilters"
 import ListPagination from "@/components/layout/ListPagination"
-import { Spinner } from "@/components/ui/spinner"
 import { useItemClanData } from "@/hooks/useItemClanData"
 import { itemQuerySchema, type ItemQuery } from "@/lib/schemas/item-query.schema"
 import type { ActionResult, ItemList } from "@/types"
+import { ItemCardSkeleton, LoadingArea, SkeletonRepeat } from "@/components/layout/Skeletons"
 
 // Result of the last request and the query it belongs to.
 type LoadedItems = {
@@ -63,9 +63,14 @@ export default function ItemsPageClient() {
             <ItemFilters query={query}/>
 
             {!result && (
-                <div className="flex justify-center py-10">
-                    <Spinner className="size-6" aria-label={t("loading")}/>
-                </div>
+                <LoadingArea
+                label={t("loading")}
+                className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+                >
+                    <SkeletonRepeat count={15}>
+                        <ItemCardSkeleton/>
+                    </SkeletonRepeat>
+                </LoadingArea>
             )}
 
             {result && !result.success && (

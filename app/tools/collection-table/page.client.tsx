@@ -4,11 +4,12 @@ import { useEffect, useMemo, useState } from "react"
 import { useFormatter, useTranslations } from "next-intl"
 import { getCollections } from "@/actions/collections/get-collections"
 import CollectionCard from "@/components/collections/CollectionCard"
-import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useItemClanData } from "@/hooks/useItemClanData"
 import { collectionGroups, collectionGroupTiers, collectionTierData, collectionTiers } from "@/lib/src/collectionGroups"
 import type { ActionResult, CollectionDetail } from "@/types"
+import { LoadingArea, SkeletonRepeat, TabsSkeleton } from "@/components/layout/Skeletons"
+import { Skeleton } from "@/components/ui/skeleton"
 
 
 
@@ -55,9 +56,17 @@ export default function CollectionTablePageClient() {
             </div>
 
             {!result && (
-                <div className="flex justify-center py-10">
-                    <Spinner className="size-6" aria-label={t("loading")}/>
-                </div>
+                <LoadingArea
+                label={t("loading")}
+                className="flex flex-col gap-6"
+                >
+                    <TabsSkeleton count={3}/>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                        <SkeletonRepeat count={8}>
+                            <Skeleton className="h-14 rounded-lg"/>
+                        </SkeletonRepeat>
+                    </div>
+                </LoadingArea>
             )}
 
             {result && !result.success && (

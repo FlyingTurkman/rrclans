@@ -9,10 +9,10 @@ import { getProfileInvites } from "@/actions/profile/get-profile-invites"
 import ClanAvatar from "@/components/clans/ClanAvatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Spinner } from "@/components/ui/spinner"
 import { useSiteContext } from "@/context/SiteContext"
 import type { ProfileInviteDto } from "@/dtos/clanJoinDTO"
 import type { ActionResult } from "@/types"
+import { LoadingArea, RowSkeleton, SkeletonRepeat } from "@/components/layout/Skeletons"
 
 
 
@@ -75,9 +75,14 @@ export default function ProfileInvites() {
                 {error && <p className="text-destructive">{error}</p>}
 
                 {!result && (
-                    <div className="flex justify-center py-4">
-                        <Spinner className="size-6" aria-label={t("loading")}/>
-                    </div>
+                    <LoadingArea
+                    label={t("loading")}
+                    className="flex flex-col divide-y"
+                    >
+                        <SkeletonRepeat count={2}>
+                            <RowSkeleton shape="round"/>
+                        </SkeletonRepeat>
+                    </LoadingArea>
                 )}
 
                 {result && !result.success && (

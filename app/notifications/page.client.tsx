@@ -8,10 +8,10 @@ import { markNotificationsRead } from "@/actions/notifications/mark-notification
 import ListPagination from "@/components/layout/ListPagination"
 import NotificationItem from "@/components/notifications/NotificationItem"
 import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
 import { useSiteContext } from "@/context/SiteContext"
 import { notificationQuerySchema } from "@/lib/schemas/notification-query.schema"
 import type { ActionResult, NotificationList } from "@/types"
+import { LoadingArea, NotificationSkeleton, SkeletonRepeat } from "@/components/layout/Skeletons"
 
 
 
@@ -92,9 +92,14 @@ export default function NotificationsPageClient() {
             </div>
 
             {!result && (
-                <div className="flex justify-center py-10">
-                    <Spinner className="size-6" aria-label={t("loading")}/>
-                </div>
+                <LoadingArea
+                label={t("loading")}
+                className="flex flex-col gap-1"
+                >
+                    <SkeletonRepeat count={8}>
+                        <NotificationSkeleton/>
+                    </SkeletonRepeat>
+                </LoadingArea>
             )}
 
             {result && !result.success && (

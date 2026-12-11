@@ -8,10 +8,10 @@ import ClanPostCard from "@/components/clans/ClanPostCard"
 import ClanPostForm from "@/components/clans/ClanPostForm"
 import ListPagination from "@/components/layout/ListPagination"
 import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
 import { useClanContext } from "@/context/ClanContext"
 import { clanPostQuerySchema } from "@/lib/schemas/clan-post-query.schema"
 import type { ActionResult, ClanPostList } from "@/types"
+import { LoadingArea, SkeletonRepeat, TextCardSkeleton } from "@/components/layout/Skeletons"
 
 
 
@@ -84,9 +84,14 @@ export default function ClanIdPageClient() {
             )}
 
             {!result && (
-                <div className="flex justify-center py-10">
-                    <Spinner className="size-6" aria-label={t("loading")}/>
-                </div>
+                <LoadingArea
+                label={t("loading")}
+                className="flex flex-col gap-4"
+                >
+                    <SkeletonRepeat count={3}>
+                        <TextCardSkeleton lines={3}/>
+                    </SkeletonRepeat>
+                </LoadingArea>
             )}
 
             {result && !result.success && (

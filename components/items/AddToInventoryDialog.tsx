@@ -15,12 +15,13 @@ import ItemRarity from "@/components/items/ItemRarity"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
-import { Spinner } from "@/components/ui/spinner"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import type { ClanDto } from "@/dtos/clanDTO"
 import type { ItemDto } from "@/dtos/itemDTO"
 import { createAddToInventorySchema, type AddToInventoryFormValues } from "@/lib/schemas/add-to-inventory.schema"
 import type { ActionResult, InventoryTargets } from "@/types"
+import { LoadingArea, SkeletonRepeat } from "@/components/layout/Skeletons"
+import { Skeleton } from "@/components/ui/skeleton"
 
 
 
@@ -125,9 +126,17 @@ function AddToInventoryContent({ item, mode, onClose, onSaved }: AddToInventoryC
 
     if (!result) {
         return (
-            <div className="flex justify-center py-6">
-                <Spinner className="size-6" aria-label={t("loading")}/>
-            </div>
+            <LoadingArea
+            label={t("loading")}
+            className="flex flex-col gap-4"
+            >
+                <SkeletonRepeat count={3}>
+                    <div className="flex flex-col gap-2">
+                        <Skeleton className="h-4 w-24"/>
+                        <Skeleton className="h-8 w-full"/>
+                    </div>
+                </SkeletonRepeat>
+            </LoadingArea>
         )
     }
 

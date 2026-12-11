@@ -9,10 +9,10 @@ import { markNotificationsRead } from "@/actions/notifications/mark-notification
 import NotificationItem from "@/components/notifications/NotificationItem"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { Spinner } from "@/components/ui/spinner"
 import { useSiteContext } from "@/context/SiteContext"
 import type { NotificationDto } from "@/dtos/notificationDTO"
 import type { ActionResult } from "@/types"
+import { LoadingArea, NotificationSkeleton, SkeletonRepeat } from "@/components/layout/Skeletons"
 
 
 
@@ -104,9 +104,14 @@ export default function MainMenuNotifications() {
                 </div>
 
                 {!result && (
-                    <div className="flex justify-center py-4">
-                        <Spinner aria-label={t("loading")}/>
-                    </div>
+                    <LoadingArea
+                    label={t("loading")}
+                    className="flex flex-col"
+                    >
+                        <SkeletonRepeat count={3}>
+                            <NotificationSkeleton/>
+                        </SkeletonRepeat>
+                    </LoadingArea>
                 )}
 
                 {result && !result.success && (

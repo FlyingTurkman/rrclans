@@ -7,9 +7,9 @@ import { getPlayers } from "@/actions/players/get-players"
 import PlayerCard from "@/components/players/PlayerCard"
 import PlayerFilters from "@/components/players/PlayerFilters"
 import ListPagination from "@/components/layout/ListPagination"
-import { Spinner } from "@/components/ui/spinner"
 import { playerQuerySchema, type PlayerQuery } from "@/lib/schemas/player-query.schema"
 import type { ActionResult, PlayerList } from "@/types"
+import { AvatarCardSkeleton, LoadingArea, SkeletonRepeat } from "@/components/layout/Skeletons"
 
 
 
@@ -60,9 +60,14 @@ export default function PlayersPageClient() {
             <PlayerFilters query={query}/>
 
             {!result && (
-                <div className="flex justify-center py-10">
-                    <Spinner className="size-6" aria-label={t("loading")}/>
-                </div>
+                <LoadingArea
+                label={t("loading")}
+                className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                >
+                    <SkeletonRepeat count={6}>
+                        <AvatarCardSkeleton avatarClassName="size-12"/>
+                    </SkeletonRepeat>
+                </LoadingArea>
             )}
 
             {result && !result.success && (

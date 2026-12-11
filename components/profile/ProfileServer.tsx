@@ -12,8 +12,9 @@ import ServerLocationForm from "@/components/profile/ServerLocationForm"
 import ServerSearch from "@/components/servers/ServerSearch"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Spinner } from "@/components/ui/spinner"
 import type { ActionResult, ProfileServers } from "@/types"
+import { LoadingArea } from "@/components/layout/Skeletons"
+import { Skeleton } from "@/components/ui/skeleton"
 
 
 
@@ -75,9 +76,13 @@ export default function ProfileServer() {
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
                 {!result && (
-                    <div className="flex justify-center py-4">
-                        <Spinner className="size-6" aria-label={t("loading")}/>
-                    </div>
+                    <LoadingArea
+                    label={t("loading")}
+                    className="flex flex-col gap-3"
+                    >
+                        <Skeleton className="h-8 w-48"/>
+                        <Skeleton className="h-4 w-2/3"/>
+                    </LoadingArea>
                 )}
 
                 {result && !result.success && (

@@ -9,11 +9,11 @@ import { getClanJoins } from "@/actions/clan-panel/get-clan-joins"
 import ClanInviteSearch from "@/components/clans/ClanInviteSearch"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Spinner } from "@/components/ui/spinner"
 import UserAvatar from "@/components/user/UserAvatar"
 import { useClanContext } from "@/context/ClanContext"
 import type { ClanJoinDto } from "@/dtos/clanJoinDTO"
 import type { ActionResult, ClanJoins as ClanJoinsData } from "@/types"
+import { LoadingArea, RowSkeleton, SkeletonRepeat } from "@/components/layout/Skeletons"
 
 
 
@@ -107,9 +107,14 @@ export default function ClanJoins() {
                 {error && <p className="text-destructive">{error}</p>}
 
                 {!result && (
-                    <div className="flex justify-center py-4">
-                        <Spinner className="size-6" aria-label={t("loading")}/>
-                    </div>
+                    <LoadingArea
+                    label={t("loading")}
+                    className="flex flex-col divide-y"
+                    >
+                        <SkeletonRepeat count={3}>
+                            <RowSkeleton shape="round"/>
+                        </SkeletonRepeat>
+                    </LoadingArea>
                 )}
 
                 {result && !result.success && (

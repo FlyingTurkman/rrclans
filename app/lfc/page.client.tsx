@@ -10,10 +10,10 @@ import LfcCard from "@/components/lfg/LfcCard"
 import LfcOwnListing from "@/components/lfg/LfcOwnListing"
 import LfgFilters from "@/components/lfg/LfgFilters"
 import { buttonVariants } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
 import { useSiteContext } from "@/context/SiteContext"
 import { lfgQuerySchema, type LfgQuery } from "@/lib/schemas/lfg-query.schema"
 import type { ActionResult, LfcList } from "@/types"
+import { LoadingArea, SkeletonRepeat, TextCardSkeleton } from "@/components/layout/Skeletons"
 
 
 
@@ -89,9 +89,14 @@ export default function LfcPageClient() {
             />
 
             {!result && (
-                <div className="flex justify-center py-10">
-                    <Spinner className="size-6" aria-label={t("loading")}/>
-                </div>
+                <LoadingArea
+                label={t("loading")}
+                className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                >
+                    <SkeletonRepeat count={6}>
+                        <TextCardSkeleton/>
+                    </SkeletonRepeat>
+                </LoadingArea>
             )}
 
             {result && !result.success && (

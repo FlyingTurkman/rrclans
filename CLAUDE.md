@@ -208,8 +208,8 @@ const { user, setUser } = useSiteContext()
 - `user` is a `UserDto | null`. It is loaded on the client: the provider calls
   the `getCurrentUser` server action in a `useEffect` after mounting. Do not
   pass user data into the context from the server.
-- `isUserLoading` is true until that first load finishes; show the shadcn
-  `Spinner` (`components/ui/spinner.tsx`) meanwhile.
+- `isUserLoading` is true until that first load finishes; show a skeleton meanwhile
+  (see **Loading** below).
 - `clans` are the clans of the user (`getMyClans`), loaded together with the user:
   `isUserLoading` stays true until both are there. Call `reloadClans` after joining,
   leaving or editing a clan (the main menu shows them).
@@ -362,6 +362,17 @@ Filters live in the URL and are changed only with **use-search-query**
   text search can become a regular expression.
 
 ## UI conventions
+
+### Loading
+
+While a page, a list or a dialog loads its data, show skeletons in the shape of the
+content (shadcn `Skeleton`), never a spinner. The shared pieces are in
+`components/layout/Skeletons.tsx`: wrap them in `LoadingArea` (announced to screen
+readers with the `loading` text), repeat cards with `SkeletonRepeat` in the same grid
+as the real list, and use `AvatarCardSkeleton`, `TextCardSkeleton`, `RowSkeleton`,
+`ItemCardSkeleton`, `NotificationSkeleton`, `HeaderSkeleton` or `TabsSkeleton`.
+The `Spinner` is only for running actions (a button that saves, logs out or changes
+the language) and the small "searching" state inside search popovers.
 
 ### Search
 

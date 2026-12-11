@@ -10,8 +10,9 @@ import HomeHero from "@/components/home/HomeHero"
 import HomeServers from "@/components/home/HomeServers"
 import HomeStats from "@/components/home/HomeStats"
 import LfpCard from "@/components/lfg/LfpCard"
-import { Spinner } from "@/components/ui/spinner"
 import type { ActionResult, HomeDashboard } from "@/types"
+import { LoadingArea, SkeletonRepeat } from "@/components/layout/Skeletons"
+import { Skeleton } from "@/components/ui/skeleton"
 
 
 
@@ -67,9 +68,17 @@ export default function HomePageClient() {
             <HomeHero/>
 
             {!result && (
-                <div className="flex justify-center py-6">
-                    <Spinner className="size-6" aria-label={t("loading")}/>
-                </div>
+                <LoadingArea
+                label={t("loading")}
+                className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
+                >
+                    <SkeletonRepeat count={5}>
+                        <div className="flex flex-col gap-2 rounded-xl border bg-card p-4">
+                            <Skeleton className="h-8 w-16"/>
+                            <Skeleton className="h-4 w-24"/>
+                        </div>
+                    </SkeletonRepeat>
+                </LoadingArea>
             )}
 
             {result && !result.success && (

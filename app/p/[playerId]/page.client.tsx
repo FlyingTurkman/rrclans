@@ -7,9 +7,9 @@ import { getPlayer } from "@/actions/players/get-player"
 import ClanCard from "@/components/clans/ClanCard"
 import ServerHistory from "@/components/players/ServerHistory"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Spinner } from "@/components/ui/spinner"
 import UserAvatar from "@/components/user/UserAvatar"
 import type { ActionResult, PlayerDetail } from "@/types"
+import { AvatarCardSkeleton, HeaderSkeleton, LoadingArea, SkeletonRepeat } from "@/components/layout/Skeletons"
 
 
 
@@ -52,9 +52,17 @@ export default function PlayerIdPageClient() {
     return (
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8">
             {!result && (
-                <div className="flex justify-center py-10">
-                    <Spinner className="size-6" aria-label={t("loading")}/>
-                </div>
+                <LoadingArea
+                label={t("loading")}
+                className="flex flex-col gap-6"
+                >
+                    <HeaderSkeleton/>
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        <SkeletonRepeat count={3}>
+                            <AvatarCardSkeleton/>
+                        </SkeletonRepeat>
+                    </div>
+                </LoadingArea>
             )}
 
             {result && !result.success && (

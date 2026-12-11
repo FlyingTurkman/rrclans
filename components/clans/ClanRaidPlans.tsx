@@ -10,12 +10,12 @@ import ClanRaidPlanCard from "@/components/clans/ClanRaidPlanCard"
 import ClanRaidPlanDialog from "@/components/clans/ClanRaidPlanDialog"
 import ListPagination from "@/components/layout/ListPagination"
 import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useClanContext } from "@/context/ClanContext"
 import type { ClanRaidPlanDto } from "@/dtos/clanRaidPlanDTO"
 import { clanRaidPlanQuerySchema, raidPlanTimes, type ClanRaidPlanQuery } from "@/lib/schemas/clan-raid-plan-query.schema"
 import type { ActionResult, ClanRaidPlanList } from "@/types"
+import { LoadingArea, SkeletonRepeat, TextCardSkeleton } from "@/components/layout/Skeletons"
 
 
 
@@ -120,9 +120,14 @@ export default function ClanRaidPlans() {
             </div>
 
             {!result && (
-                <div className="flex justify-center py-10">
-                    <Spinner className="size-6" aria-label={t("loading")}/>
-                </div>
+                <LoadingArea
+                label={t("loading")}
+                className="grid gap-4 lg:grid-cols-2"
+                >
+                    <SkeletonRepeat count={2}>
+                        <TextCardSkeleton lines={3}/>
+                    </SkeletonRepeat>
+                </LoadingArea>
             )}
 
             {result && !result.success && (

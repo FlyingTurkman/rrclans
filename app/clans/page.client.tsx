@@ -7,9 +7,9 @@ import { getClans } from "@/actions/clans/get-clans"
 import ClanCard from "@/components/clans/ClanCard"
 import ClanFilters from "@/components/clans/ClanFilters"
 import ListPagination from "@/components/layout/ListPagination"
-import { Spinner } from "@/components/ui/spinner"
 import { clanQuerySchema, type ClanQuery } from "@/lib/schemas/clan-query.schema"
 import type { ActionResult, ClanList } from "@/types"
+import { AvatarCardSkeleton, LoadingArea, SkeletonRepeat } from "@/components/layout/Skeletons"
 
 
 
@@ -60,9 +60,14 @@ export default function ClansPageClient() {
             <ClanFilters query={query}/>
 
             {!result && (
-                <div className="flex justify-center py-10">
-                    <Spinner className="size-6" aria-label={t("loading")}/>
-                </div>
+                <LoadingArea
+                label={t("loading")}
+                className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                >
+                    <SkeletonRepeat count={6}>
+                        <AvatarCardSkeleton/>
+                    </SkeletonRepeat>
+                </LoadingArea>
             )}
 
             {result && !result.success && (

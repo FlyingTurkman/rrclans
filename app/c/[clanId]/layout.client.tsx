@@ -9,11 +9,11 @@ import { getClan } from "@/actions/clans/get-clan"
 import ClanAvatar from "@/components/clans/ClanAvatar"
 import ClanJoinButton from "@/components/clans/ClanJoinButton"
 import { buttonVariants } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ClanContextProvider } from "@/context/ClanContext"
 import { useSiteContext } from "@/context/SiteContext"
 import type { ActionResult, ClanDetail } from "@/types"
+import { HeaderSkeleton, LoadingArea, TabsSkeleton } from "@/components/layout/Skeletons"
 
 
 
@@ -89,9 +89,13 @@ export default function ClanIdLayoutClient({ children }: ClanIdLayoutClientProps
     return (
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8">
             {!result && (
-                <div className="flex justify-center py-10">
-                    <Spinner className="size-6" aria-label={t("loading")}/>
-                </div>
+                <LoadingArea
+                label={t("loading")}
+                className="flex flex-col gap-6"
+                >
+                    <HeaderSkeleton/>
+                    <TabsSkeleton count={6}/>
+                </LoadingArea>
             )}
 
             {result && !result.success && (

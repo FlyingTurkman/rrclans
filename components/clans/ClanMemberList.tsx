@@ -10,12 +10,12 @@ import ListRoleSelect from "@/components/layout/ListRoleSelect"
 import ListSearch from "@/components/layout/ListSearch"
 import ListServerSelect from "@/components/layout/ListServerSelect"
 import ListSortSelect from "@/components/layout/ListSortSelect"
-import { Spinner } from "@/components/ui/spinner"
 import { useClanContext } from "@/context/ClanContext"
 import type { ClanMemberDto } from "@/dtos/clanMemberDTO"
 import { clanMemberQuerySchema, type ClanMemberQuery } from "@/lib/schemas/clan-member-query.schema"
 import { defaultMemberSort, memberSorts } from "@/lib/src/listSorts"
 import type { ActionResult, ClanMemberList as ClanMemberListData } from "@/types"
+import { LoadingArea, RowSkeleton, SkeletonRepeat } from "@/components/layout/Skeletons"
 
 
 
@@ -90,9 +90,14 @@ export default function ClanMemberList({ renderMembers }: ClanMemberListProps) {
             </div>
 
             {!result && (
-                <div className="flex justify-center py-10">
-                    <Spinner className="size-6" aria-label={t("loading")}/>
-                </div>
+                <LoadingArea
+                label={t("loading")}
+                className="flex flex-col divide-y"
+                >
+                    <SkeletonRepeat count={6}>
+                        <RowSkeleton shape="round"/>
+                    </SkeletonRepeat>
+                </LoadingArea>
             )}
 
             {result && !result.success && (

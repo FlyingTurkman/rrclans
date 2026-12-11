@@ -17,11 +17,11 @@ import ListRaritySelect from "@/components/layout/ListRaritySelect"
 import ListResetButton from "@/components/layout/ListResetButton"
 import ListServerSelect from "@/components/layout/ListServerSelect"
 import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
 import UserAvatar from "@/components/user/UserAvatar"
 import { useClanContext } from "@/context/ClanContext"
 import { clanInventoryQuerySchema, type ClanInventoryQuery } from "@/lib/schemas/clan-inventory-query.schema"
 import type { ActionResult, ClanInventoryList } from "@/types"
+import { LoadingArea, RowSkeleton, SkeletonRepeat } from "@/components/layout/Skeletons"
 
 
 
@@ -109,9 +109,14 @@ export default function ClanInventory() {
             </div>
 
             {!result && (
-                <div className="flex justify-center py-10">
-                    <Spinner className="size-6" aria-label={t("loading")}/>
-                </div>
+                <LoadingArea
+                label={t("loading")}
+                className="flex flex-col divide-y rounded-xl border px-4"
+                >
+                    <SkeletonRepeat count={5}>
+                        <RowSkeleton/>
+                    </SkeletonRepeat>
+                </LoadingArea>
             )}
 
             {result && !result.success && (
