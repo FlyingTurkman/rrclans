@@ -10,6 +10,8 @@ type ClanEvent = {
     // Player the event is about, shown in the text.
     playerId?: string
     role?: ClanRole
+    // Title of a raid plan, shown in the text.
+    title?: string
     // Name of an item and its quantity, shown in the text.
     item?: string
     count?: number
@@ -58,7 +60,7 @@ export async function notifyClanServerMembers(serverId: string, event: ClanEvent
     }
 }
 
-async function notify(userIds: string[], { type, clanId, playerId, role, item, count, href }: ClanEvent): Promise<void> {
+async function notify(userIds: string[], { type, clanId, playerId, role, title, item, count, href }: ClanEvent): Promise<void> {
     if (userIds.length === 0) return
 
     try {
@@ -76,6 +78,7 @@ async function notify(userIds: string[], { type, clanId, playerId, role, item, c
                 clan: clan.clanName,
                 ...(player && { player: player.username }),
                 ...(role && { role }),
+                ...(title !== undefined && { title }),
                 ...(item !== undefined && { item }),
                 ...(count !== undefined && { count }),
             },

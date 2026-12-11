@@ -28,6 +28,7 @@ model User {
   refreshTokens    RefreshToken[]
   accessTokens     AccessToken[]
   clanPosts        ClanPost[]
+  raidPlans        ClanRaidPlan[]
   lfcListing       LfcListing?
   clanJoinRequests ClanJoinRequest[]
   clanInvites      ClanInvite[]
@@ -60,6 +61,7 @@ model Clan {
   lfpListing   LfpListing?
   inventory    ClanInventoryItem[]
   itemRequests ClanItemRequest[]
+  raidPlans    ClanRaidPlan[]
   joinRequests ClanJoinRequest[]
   invites      ClanInvite[]
   createdAt    DateTime            @default(now())
@@ -88,17 +90,18 @@ enum ClanRole {
 }
 
 model ClanMember {
-  id           String              @id @default(auto()) @map("_id") @db.ObjectId
-  userId       String              @db.ObjectId
-  clanId       String              @db.ObjectId
-  role         ClanRole            @default(RECRUIT)
+  id              String               @id @default(auto()) @map("_id") @db.ObjectId
+  userId          String               @db.ObjectId
+  clanId          String               @db.ObjectId
+  role            ClanRole             @default(RECRUIT)
   // Priority of the rank (lib/src/clanRoles.ts), higher is more powerful. Always
   // written together with `role`.
-  priority     Int                 @default(1)
-  inventory    ClanInventoryItem[]
-  itemRequests ClanItemRequest[]
-  createdAt    DateTime            @default(now())
-  updatedAt    DateTime            @updatedAt
+  priority        Int                  @default(1)
+  inventory       ClanInventoryItem[]
+  itemRequests    ClanItemRequest[]
+  raidAttendances ClanRaidAttendance[]
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   clan Clan @relation(fields: [clanId], references: [id], onDelete: Cascade)
@@ -116,6 +119,7 @@ model Server {
   players      UserServer[]
   inventory    ClanInventoryItem[]
   itemRequests ClanItemRequest[]
+  raidPlans    ClanRaidPlan[]
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt
 }
@@ -351,6 +355,7 @@ enum NotificationType {
   CLAN_REMOVED
   CLAN_INVENTORY_ITEM_ADDED
   CLAN_ITEM_REQUESTED
+  CLAN_RAID_PLANNED
 }
 
 // Notification of a user. No text is saved: it is translated from `type` and
@@ -373,4 +378,62 @@ model Notification {
 
   @@index([userId, createdAt])
   @@index([userId, isRead])
+}
+
+// Answer of a member to a raid plan.
+enum RaidAttendanceStatus {
+  GOING
+  MAYBE
+  NOT_GOING
+}
+
+// A structure in the house of a raid target, an id of lib/src/raidTargets.ts.
+type RaidHouseContent {
+  content  String
+  quantity Int
+}
+
+// Raid planned by a member of a clan on one of its active servers.
+model ClanRaidPlan {
+  id            String               @id @default(auto()) @map("_id") @db.ObjectId
+  clanId        String               @db.ObjectId
+  serverId      String               @db.ObjectId
+  authorId      String               @db.ObjectId
+  title         String
+  // Optional: a plan without a date is upcoming while its server is active.
+  startsAt      DateTime?
+  // Location of the target, both or none (lib/src/constants.ts).
+  district      String?
+  settlement    Int?
+  // House of the target, ids of lib/src/raidTargets.ts.
+  houseType     String?
+  wallType      String?
+  houseContents RaidHouseContent[]
+  note          String?
+  attendances   ClanRaidAttendance[]
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  clan   Clan   @relation(fields: [clanId], references: [id], onDelete: Cascade)
+  server Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  author User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([clanId, startsAt])
+  @@index([serverId])
+}
+
+// A member's answer to a raid plan, removed when they leave the clan.
+model ClanRaidAttendance {
+  id        String               @id @default(auto()) @map("_id") @db.ObjectId
+  planId    String               @db.ObjectId
+  memberId  String               @db.ObjectId
+  status    RaidAttendanceStatus
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+
+  plan   ClanRaidPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  member ClanMember   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, memberId])
+  @@index([memberId])
 }

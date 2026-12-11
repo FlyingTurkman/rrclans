@@ -300,6 +300,10 @@ Server side: `createExampleSchema(await getTranslations("Validation")).safeParse
 Every field is a `Controller` rendering a `Field`. Set `data-invalid` on `Field`,
 `aria-invalid` on the control, and render `FieldError` only when invalid.
 
+Dates and times use `components/form/FormDateTimeField.tsx` (shadcn `Calendar` and a
+time input in a `Popover`), never a native `datetime-local` input. Its value is
+`yyyy-MM-ddTHH:mm` in local time: convert it to ISO before sending it.
+
 Autocomplete is always disabled: every `<form>` and every input gets
 `autoComplete="off"` (HTML has no `false` value; `"off"` is the equivalent).
 
@@ -462,12 +466,18 @@ flags sent to the client (`canManage`, `canEdit`, `canDelete`) only hide buttons
   in the site context (`unreadCount`, `reloadUnreadCount`).
 - No polling. Live updates will use a socket, not built yet: wait until the user asks.
 
+## Static data
+
+Game data is stored as JSON in `lib/src/data/` and edited by hand, there are no import
+scripts. Never write the names of other sites or apps (sources of the data) into these
+files or their comments.
+
 ## Clan inventory
 
 - `/c/[clanId]/inventory`: items members have, only members see it.
-- Items are static in `lib/src/items.ts` (server only, about 480 items);
-  images are in `public/items`.
-  Only the id is saved. Send items to the browser as `ItemDto`, never the whole list:
+- Items are static in `lib/src/data/items.json` (about 480 items), read only through
+  `lib/src/items.ts` (server only); images are in `public/items`. Edit the JSON by hand:
+  add new items, never rename or remove one. Only the id is saved. Send items to the browser as `ItemDto`, never the whole list:
   choose one with `components/items/ItemSearch.tsx` (backend search `searchItems`),
   show one with `ItemImage` and `ItemRarity`. Rarities and their colors are in
   `lib/src/itemRarities.ts`.
@@ -489,13 +499,27 @@ flags sent to the client (`canManage`, `canEdit`, `canDelete`) only hide buttons
 - Every request shows how many of the item other members listed in the clan inventory
   on the same server, with a link to the inventory filtered by item and server.
 
+## Raid plans
+
+- `/c/[clanId]/raid-plans` (`membersOnly` tab). Every member plans raids, the author,
+  leader and officers edit and delete them (`canEditRaidPlan`). Members answer for
+  themselves (GOING / MAYBE / NOT_GOING) until the raid starts.
+- A plan is for an active server of the clan and, with a date, starts before it closes. A new plan
+  notifies the members on that server.
+- The target is optional: location (district and settlement, both or none), house type,
+  wall type and structures with a quantity. They are static in `lib/src/raidTargets.ts`
+  (from community wikis), only ids are saved: add new ones, never rename or remove one.
+- `startsAt` is optional, typed in the local time of the browser and sent as ISO. A plan
+  without a date never starts (editable, members can answer) and is upcoming while its
+  server is active, past after it closed.
+
 ## Tools
 
 - Pages under `/tools`, listed in the "Tools" dropdown of the main menu
   (`toolItems` in `components/layout/MainMenuTools.tsx`): add new tools there.
 - `/tools/collection-table`: every collection of the Collection Table with its items.
-  The data is static in `lib/src/collections.ts` (server only), its items are
-  ids of `lib/src/items.ts`. Tiers, groups and rewards are in
+  The data is static in `lib/src/data/collections.json` (item ids of `items.json`), read
+  only through `lib/src/collections.ts` (server only). Tiers, groups and rewards are in
   `lib/src/collectionGroups.ts`. One tab per tier, one panel per group. No screen detection yet.
 - Items listed in a clan of the user on their active server get a mark
   (`getItemClanListings`), their hover card links to that clan inventory filtered by

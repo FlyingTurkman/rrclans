@@ -30,7 +30,7 @@ export default function NotificationItem({ notification, onRead, onNavigate }: N
     const format = useFormatter()
     const { reloadUnreadCount } = useSiteContext()
 
-    const { clan, player, role, item, count } = notification.params
+    const { clan, player, role, title, item, count } = notification.params
 
     function handleRead() {
         if (notification.isRead) return
@@ -56,7 +56,7 @@ export default function NotificationItem({ notification, onRead, onNavigate }: N
             <span className="min-w-0">
                 <span className="block break-words">
                     {!notification.isRead && <span className="sr-only">{t("unread")} </span>}
-                    {t(`types.${notification.type}`, { clan: clan ?? "", player: player ?? "", role: role ? tr(role) : "", item: item ?? "", count: count ?? 0 })}
+                    {t(`types.${notification.type}`, { clan: clan ?? "", player: player ?? "", role: role ? tr(role) : "", title: title ?? "", item: item ?? "", count: count ?? 0 })}
                 </span>
                 <span className="block text-xs text-muted-foreground">
                     {format.dateTime(notification.createdAt, { dateStyle: "medium", timeStyle: "short" })}

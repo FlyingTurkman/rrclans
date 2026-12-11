@@ -3,6 +3,8 @@
 //   npm run db:seed:clear  only deletes the fake records
 //   npm run db:seed:servers  only adds new active fake servers, players and clans
 //                            are left alone (servers expire, run it again then)
+//   npm run db:seed:refresh  makes the existing fake servers active again, with
+//                            their clans, players, plans and items
 //
 // Fake records are recognized by SEED_EMAIL_DOMAIN (users), SEED_HREF_PREFIX
 // (clans) and SEED_SERVER_PREFIX (servers). Everything else in the database is
@@ -216,8 +218,33 @@ async function addServers() {
     console.log("Choose one as your active server on /profile/server.")
 }
 
+// Makes every fake server active again: the newest begins now, the others 12 hours
+// apart in the same order, so all of them stay active for at least a day
+// (serverLifetimeDays in lib/src/constants.ts). Their clans, players, plans and
+// items are kept. A date in the name becomes the new date.
+async function refreshServers() {
+    const step = 12 * 60 * 60 * 1000
+    const maxAge = 5 * 24 * 60 * 60 * 1000
+    const servers = await prisma.server.findMany({
+        where: { serverName: { startsWith: SEED_SERVER_PREFIX } },
+        orderBy: { beganAt: "desc" },
+        select: { id: true, serverName: true },
+    })
+
+    for (const [index, server] of servers.entries()) {
+        const beganAt = new Date(Date.now() - Math.min(index * step, maxAge))
+        const serverName = server.serverName.replace(/\d{4}-\d{2}-\d{2}/, beganAt.toISOString().slice(0, 10))
+
+        await prisma.server.update({ where: { id: server.id }, data: { beganAt, serverName } })
+    }
+
+    console.log(`Refreshed ${servers.length} fake servers, all of them are active again.`)
+}
+
 try {
-    if (process.argv.includes("--servers")) {
+    if (process.argv.includes("--refresh")) {
+        await refreshServers()
+    } else if (process.argv.includes("--servers")) {
         await addServers()
     } else {
         await clear()

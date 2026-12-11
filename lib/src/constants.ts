@@ -55,3 +55,8 @@ export const districts: District[] = [
 
 // Settlements in every district, numbered from 1.
 export const settlementCount = 51
+
+// Raid plans: title and note length, quantity of one structure of the target.
+export const raidTitleMaxLength = 100
+export const raidNoteMaxLength = 500
+export const raidStructureMaxQuantity = 99

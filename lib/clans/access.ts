@@ -48,6 +48,11 @@ export function canDeletePost(access: ClanAccess | null, authorId: string): bool
     return !!access && (access.isManager || access.isModerator || access.userId === authorId)
 }
 
+/** Raid plans are edited and deleted by their author, the leader and officers. */
+export function canEditRaidPlan(access: ClanAccess | null, authorId: string): boolean {
+    return !!access && access.isMember && (access.isManager || access.userId === authorId)
+}
+
 /** Change the rank of a member or remove them. Nobody manages themselves. */
 export function canManageMember(access: ClanAccess | null, member: { userId: string, role: ClanRole }): boolean {
     return !!access && access.userId !== member.userId && canManageRole(access.role, member.role)

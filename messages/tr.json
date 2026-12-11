@@ -32,7 +32,10 @@
     "numberRange": "{min} ile {max} arasında bir sayı olmalıdır.",
     "invalidTag": "Yalnızca A-Z harfleri ve rakam kullanılabilir.",
     "chooseServer": "En az bir sunucu seç.",
-    "maxServers": "En fazla {max} sunucu seçebilirsin."
+    "maxServers": "En fazla {max} sunucu seçebilirsin.",
+    "invalidDate": "Geçerli bir tarih ve saat gir.",
+    "futureDate": "İleri bir zaman seç.",
+    "duplicate": "Bu zaten listede."
   },
   "RegisterPage": {
     "title": "Hesap oluştur",
@@ -375,7 +378,8 @@
       "CLAN_ROLE_CHANGED": "{clan} klanındaki yeni rütben: {role}.",
       "CLAN_REMOVED": "{clan} klanından çıkarıldın.",
       "CLAN_INVENTORY_ITEM_ADDED": "{player}, {clan} envanterine {item} ×{count} ekledi.",
-      "CLAN_ITEM_REQUESTED": "{player}, {clan} klanında {item} ×{count} istiyor."
+      "CLAN_ITEM_REQUESTED": "{player}, {clan} klanında {item} ×{count} istiyor.",
+      "CLAN_RAID_PLANNED": "{player}, {clan} klanında bir raid planladı: {title}"
     }
   },
   "ServerHistory": {
@@ -402,8 +406,74 @@
     "loadError": "Üyeler yüklenemedi. Lütfen tekrar dene."
   },
   "ClanRaidPlans": {
-    "membersOnly": "Baskın planlarını yalnızca klan üyeleri görebilir.",
-    "empty": "Henüz baskın planı yok."
+    "membersOnly": "Raid planlarını yalnızca klan üyeleri görebilir.",
+    "empty": "Yaklaşan raid yok. İlkini planla.",
+    "emptyPast": "Geçmiş raid yok.",
+    "loading": "Yükleniyor...",
+    "loadError": "Raid planları yüklenemedi. Lütfen tekrar dene.",
+    "actionError": "Bir şeyler ters gitti. Lütfen tekrar dene.",
+    "planNotFound": "Bu raid planı artık yok.",
+    "forbidden": "Bu planı yalnızca yazarı, lider ve subaylar değiştirebilir.",
+    "serverNotActive": "Klanın aktif sunucularından birini seç.",
+    "afterServerEnd": "Sunucu bu saatten önce kapanıyor.",
+    "alreadyStarted": "Bu raid zaten başladı.",
+    "noServers": "Klanın aktif sunucusu yok. Lider veya bir subay panelden ekleyebilir.",
+    "whenLabel": "Raidler",
+    "times": {
+      "upcoming": "Yaklaşan",
+      "past": "Geçmiş"
+    },
+    "create": "Raid planla",
+    "createTitle": "Raid planla",
+    "editTitle": "Raid planını düzenle",
+    "formDescription": "Seçilen sunucudaki üyelere yeni plan için bildirim gider.",
+    "save": "Kaydet",
+    "titleLabel": "Başlık",
+    "server": "Sunucu",
+    "startsAt": "Tarih ve saat",
+    "pickDate": "Tarih seç",
+    "time": "Saat",
+    "clearDate": "Tarihi temizle",
+    "noDate": "Tarih henüz belli değil",
+    "target": "Hedef",
+    "district": "Bölge",
+    "districtOption": "{name} (seviye {level})",
+    "settlement": "Yerleşim",
+    "houseType": "Ev",
+    "wallType": "Duvar",
+    "structures": "Yapılar",
+    "structure": "Yapı",
+    "chooseStructure": "Yapı seç",
+    "quantity": "Adet",
+    "addStructure": "Yapı ekle",
+    "removeStructure": "Yapıyı kaldır",
+    "structureGroups": {
+      "buildings": "Bina",
+      "storage": "Depolama",
+      "racks": "Raf",
+      "security": "Güvenlik"
+    },
+    "none": "Yok",
+    "note": "Not",
+    "location": "Konum",
+    "locationValue": "{district} · {settlement}. yerleşim",
+    "defense": "Savunma",
+    "defenseValue": "Sigortasız {defense}, en fazla {maxDefense}",
+    "defenseHint": "Ev, duvar ve binaların toplamı. Rakamlar topluluk wikilerinden.",
+    "started": "Bu raid başladı, cevaplar kapandı.",
+    "answerLabel": "Cevabın",
+    "statuses": {
+      "GOING": "Katılıyorum",
+      "MAYBE": "Belki",
+      "NOT_GOING": "Katılmıyorum"
+    },
+    "statusCount": "{status} ({count}):",
+    "plannedBy": "Planlayan: <link>{player}</link>",
+    "edit": "Düzenle",
+    "delete": "Sil",
+    "deleteTitle": "Bu raid planı silinsin mi?",
+    "deleteDescription": "{title} ve ona verilen tüm cevaplar silinecek.",
+    "deleteConfirm": "Sil"
   },
   "ClanInventory": {
     "addTitle": "Eşya ekle",

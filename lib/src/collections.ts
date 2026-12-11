@@ -1,41 +1,7 @@
 import "server-only"
 import type { Collection } from "@/types"
+import collectionsData from "./data/collections.json"
 
-// Collections of the Collection Table.
-// Items are ids of lib/src/items.ts.
-export const collections: Collection[] = [
-    {"id": "base-01", "group": "base", "number": 1, "items": [{"itemId": "black-pirate-bottle", "quantity": 1}, {"itemId": "severka-bottle", "quantity": 1}, {"itemId": "happy-forester-bottle", "quantity": 1}, {"itemId": "alcohol", "quantity": 10}]},
-    {"id": "base-02", "group": "base", "number": 2, "items": [{"itemId": "spark-plugs", "quantity": 1}, {"itemId": "car-headlight", "quantity": 1}, {"itemId": "dw-04", "quantity": 1}, {"itemId": "car-parts", "quantity": 10}]},
-    {"id": "base-03", "group": "base", "number": 3, "items": [{"itemId": "field-ration", "quantity": 1}, {"itemId": "laser-rangefinder", "quantity": 1}, {"itemId": "binoculars", "quantity": 1}, {"itemId": "carabiner-set", "quantity": 10}]},
-    {"id": "base-04", "group": "base", "number": 4, "items": [{"itemId": "gun-cleaning-kit", "quantity": 1}, {"itemId": "gun-grease", "quantity": 1}, {"itemId": "basic-gunpowder-kit", "quantity": 1}, {"itemId": "weapon-parts", "quantity": 10}]},
-    {"id": "base-05", "group": "base", "number": 5, "items": [{"itemId": "sugi-earrings", "quantity": 1}, {"itemId": "pegiuet-watch", "quantity": 1}, {"itemId": "chipardi-necklace", "quantity": 1}, {"itemId": "costume-jewelry", "quantity": 10}]},
-    {"id": "base-06", "group": "base", "number": 6, "items": [{"itemId": "vial-with-supplements", "quantity": 1}, {"itemId": "vial-with-vaccine", "quantity": 1}, {"itemId": "ophthalmoscope", "quantity": 1}, {"itemId": "medications", "quantity": 10}]},
-    {"id": "base-07", "group": "base", "number": 7, "items": [{"itemId": "electronics", "quantity": 10}, {"itemId": "air-p-laptop", "quantity": 1}, {"itemId": "g-flow-smartphone", "quantity": 1}, {"itemId": "airheads-headphones", "quantity": 1}]},
-    {"id": "additional-08", "group": "additional", "number": 8, "items": [{"itemId": "fine-wine-bottle", "quantity": 1}, {"itemId": "diamond-breeze-bottle", "quantity": 1}, {"itemId": "omega-bottle", "quantity": 1}, {"itemId": "alcohol", "quantity": 10}]},
-    {"id": "additional-09", "group": "additional", "number": 9, "items": [{"itemId": "cheap-car-stereo", "quantity": 1}, {"itemId": "affordable-dashcam", "quantity": 1}, {"itemId": "hanging-dice", "quantity": 1}, {"itemId": "car-parts", "quantity": 10}]},
-    {"id": "additional-10", "group": "additional", "number": 10, "items": [{"itemId": "carabiner-set", "quantity": 10}, {"itemId": "camping-stove", "quantity": 1}, {"itemId": "snap-snap-lighter", "quantity": 1}, {"itemId": "steel-carabiner", "quantity": 1}]},
-    {"id": "additional-11", "group": "additional", "number": 11, "items": [{"itemId": "gyroscope", "quantity": 1}, {"itemId": "modern-compass", "quantity": 1}, {"itemId": "imperial-collectible-knife", "quantity": 1}, {"itemId": "weapon-parts", "quantity": 10}]},
-    {"id": "additional-12", "group": "additional", "number": 12, "items": [{"itemId": "maffi-earrings", "quantity": 1}, {"itemId": "alon-gia-ring", "quantity": 1}, {"itemId": "alon-gia-necklace", "quantity": 1}, {"itemId": "costume-jewelry", "quantity": 10}]},
-    {"id": "additional-13", "group": "additional", "number": 13, "items": [{"itemId": "thermometer", "quantity": 1}, {"itemId": "vial-with-illegal-drug", "quantity": 1}, {"itemId": "burex-condoms", "quantity": 1}, {"itemId": "medications", "quantity": 10}]},
-    {"id": "additional-14", "group": "additional", "number": 14, "items": [{"itemId": "electronics", "quantity": 10}, {"itemId": "key-ten-do-console", "quantity": 1}, {"itemId": "ms-mic-headphones", "quantity": 1}, {"itemId": "d-max-smartphone", "quantity": 1}]},
-    {"id": "special-01", "group": "special", "number": 1, "items": [{"itemId": "collectitoy-3-figure", "quantity": 1}, {"itemId": "old-huba-cigars", "quantity": 1}, {"itemId": "mystic-card-chronicles-deck", "quantity": 1}]},
-    {"id": "special-02", "group": "special", "number": 2, "items": [{"itemId": "eclipse-bottle", "quantity": 1}, {"itemId": "penarai-watch", "quantity": 1}, {"itemId": "refier-necklace", "quantity": 1}]},
-    {"id": "special-03", "group": "special", "number": 3, "items": [{"itemId": "cyber-collectible-knife", "quantity": 1}, {"itemId": "standard-gunpowder-kit", "quantity": 1}, {"itemId": "reinforced-carabiner", "quantity": 1}]},
-    {"id": "special-04", "group": "special", "number": 4, "items": [{"itemId": "steering-wheel", "quantity": 1}, {"itemId": "dashcam", "quantity": 1}, {"itemId": "hubrid-laptop", "quantity": 1}]},
-    {"id": "special-05", "group": "special", "number": 5, "items": [{"itemId": "deity-statue", "quantity": 1}, {"itemId": "vial-with-liquid", "quantity": 1}, {"itemId": "glucometer", "quantity": 1}]},
-    {"id": "special-06", "group": "special", "number": 6, "items": [{"itemId": "ztx-console", "quantity": 1}, {"itemId": "ds-max-headphones", "quantity": 1}, {"itemId": "maffi-ring", "quantity": 1}]},
-    {"id": "special-07", "group": "special", "number": 7, "items": [{"itemId": "digital-soul-comic-book", "quantity": 1}, {"itemId": "lacrocas-perfume", "quantity": 1}, {"itemId": "zipit-condoms", "quantity": 1}]},
-    {"id": "special-08", "group": "special", "number": 8, "items": [{"itemId": "deity-statue", "quantity": 1}, {"itemId": "car-perfume", "quantity": 1}, {"itemId": "racer-keychain", "quantity": 1}]},
-    {"id": "special-09", "group": "special", "number": 9, "items": [{"itemId": "old-pocket-bottle", "quantity": 4}, {"itemId": "premium-multitool", "quantity": 1}, {"itemId": "redolive-lighter", "quantity": 2}]},
-    {"id": "special-10", "group": "special", "number": 10, "items": [{"itemId": "professional-gun-cleaning-kit", "quantity": 1}, {"itemId": "professional-gun-grease", "quantity": 1}, {"itemId": "ballistic-chronograph", "quantity": 1}]},
-    {"id": "unique-01", "group": "unique", "number": 1, "items": [{"itemId": "nightfall-collectible-knife", "quantity": 1}, {"itemId": "skydragon-lighter", "quantity": 1}, {"itemId": "duchee-perfume", "quantity": 1}]},
-    {"id": "unique-02", "group": "unique", "number": 2, "items": [{"itemId": "pd-station-laptop", "quantity": 1}, {"itemId": "pit-bull-bobblehead", "quantity": 1}, {"itemId": "pride-ring", "quantity": 1}]},
-    {"id": "unique-03", "group": "unique", "number": 3, "items": [{"itemId": "high-precision-stove", "quantity": 1}, {"itemId": "jokers-choice-deck", "quantity": 1}, {"itemId": "refined-gunpowder-kit", "quantity": 1}]},
-    {"id": "unique-04", "group": "unique", "number": 4, "items": [{"itemId": "premium-car-compressor", "quantity": 1}, {"itemId": "tuver-phone", "quantity": 1}, {"itemId": "modern-tactical-binoculars", "quantity": 1}]},
-    {"id": "unique-05", "group": "unique", "number": 5, "items": [{"itemId": "krystal-authority-bottle", "quantity": 1}, {"itemId": "polex-watch", "quantity": 1}, {"itemId": "playgirl-condoms", "quantity": 1}]},
-    {"id": "unique-06", "group": "unique", "number": 6, "items": [{"itemId": "beat-head-headphones", "quantity": 1}, {"itemId": "tactical-carabiner", "quantity": 1}, {"itemId": "drone-controller", "quantity": 1}]},
-    {"id": "unique-07", "group": "unique", "number": 7, "items": [{"itemId": "mask-comic-book", "quantity": 1}, {"itemId": "penarai-necklace", "quantity": 1}, {"itemId": "royal-motors-emblem", "quantity": 1}]},
-    {"id": "unique-08", "group": "unique", "number": 8, "items": [{"itemId": "opaline-magazine", "quantity": 1}, {"itemId": "amina-earrings", "quantity": 1}, {"itemId": "cosmetic-ampule", "quantity": 1}]},
-    {"id": "unique-09", "group": "unique", "number": 9, "items": [{"itemId": "dental-loupes", "quantity": 1}, {"itemId": "synthetic-gun-grease", "quantity": 1}, {"itemId": "collectible-multitool", "quantity": 1}]},
-    {"id": "unique-10", "group": "unique", "number": 10, "items": [{"itemId": "collectitoy-x-ta", "quantity": 1}, {"itemId": "premium-dashcam", "quantity": 1}, {"itemId": "eason-mckinley-card", "quantity": 1}]},
-]
+// Collections of the Collection Table, stored statically in lib/src/data/collections.json.
+// Items are ids of lib/src/data/items.json.
+export const collections = collectionsData as Collection[]

@@ -32,7 +32,10 @@
     "numberRange": "Must be a number from {min} to {max}.",
     "invalidTag": "Only letters A-Z and numbers are allowed.",
     "chooseServer": "Choose at least one server.",
-    "maxServers": "Choose at most {max} servers."
+    "maxServers": "Choose at most {max} servers.",
+    "invalidDate": "Enter a valid date and time.",
+    "futureDate": "Choose a time in the future.",
+    "duplicate": "This is already in the list."
   },
   "RegisterPage": {
     "title": "Create an account",
@@ -375,7 +378,8 @@
       "CLAN_ROLE_CHANGED": "Your rank in {clan} is now {role}.",
       "CLAN_REMOVED": "You have been removed from {clan}.",
       "CLAN_INVENTORY_ITEM_ADDED": "{player} listed {item} ×{count} in the inventory of {clan}.",
-      "CLAN_ITEM_REQUESTED": "{player} needs {item} ×{count} in {clan}."
+      "CLAN_ITEM_REQUESTED": "{player} needs {item} ×{count} in {clan}.",
+      "CLAN_RAID_PLANNED": "{player} planned a raid in {clan}: {title}"
     }
   },
   "ServerHistory": {
@@ -403,7 +407,73 @@
   },
   "ClanRaidPlans": {
     "membersOnly": "Only members of the clan can see the raid plans.",
-    "empty": "No raid plans yet."
+    "empty": "No upcoming raids. Plan the first one.",
+    "emptyPast": "No past raids.",
+    "loading": "Loading...",
+    "loadError": "The raid plans could not be loaded. Please try again.",
+    "actionError": "Something went wrong. Please try again.",
+    "planNotFound": "This raid plan no longer exists.",
+    "forbidden": "Only its author, the leader and officers can change this plan.",
+    "serverNotActive": "Choose an active server of the clan.",
+    "afterServerEnd": "The server closes before this time.",
+    "alreadyStarted": "This raid has already started.",
+    "noServers": "The clan has no active server. The leader or an officer adds one in the panel.",
+    "whenLabel": "Raids",
+    "times": {
+      "upcoming": "Upcoming",
+      "past": "Past"
+    },
+    "create": "Plan a raid",
+    "createTitle": "Plan a raid",
+    "editTitle": "Edit raid plan",
+    "formDescription": "Members on the chosen server get a notification about a new plan.",
+    "save": "Save",
+    "titleLabel": "Title",
+    "server": "Server",
+    "startsAt": "Date and time",
+    "pickDate": "Pick a date",
+    "time": "Time",
+    "clearDate": "Clear the date",
+    "noDate": "No date yet",
+    "target": "Target",
+    "district": "District",
+    "districtOption": "{name} (level {level})",
+    "settlement": "Settlement",
+    "houseType": "House",
+    "wallType": "Wall",
+    "structures": "Structures",
+    "structure": "Structure",
+    "chooseStructure": "Choose a structure",
+    "quantity": "Quantity",
+    "addStructure": "Add a structure",
+    "removeStructure": "Remove structure",
+    "structureGroups": {
+      "buildings": "Building",
+      "storage": "Storage",
+      "racks": "Rack",
+      "security": "Security"
+    },
+    "none": "None",
+    "note": "Note",
+    "location": "Location",
+    "locationValue": "{district} · settlement {settlement}",
+    "defense": "Defense",
+    "defenseValue": "{defense} without fuses, up to {maxDefense}",
+    "defenseHint": "House, wall and buildings added up. Numbers from community wikis.",
+    "started": "This raid has started, answers are closed.",
+    "answerLabel": "Your answer",
+    "statuses": {
+      "GOING": "Going",
+      "MAYBE": "Maybe",
+      "NOT_GOING": "Not going"
+    },
+    "statusCount": "{status} ({count}):",
+    "plannedBy": "Planned by <link>{player}</link>",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteTitle": "Delete this raid plan?",
+    "deleteDescription": "{title} and every answer to it will be deleted.",
+    "deleteConfirm": "Delete"
   },
   "ClanInventory": {
     "addTitle": "Add an item",
